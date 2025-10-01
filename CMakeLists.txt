@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 4.0)
 project(ORB_SLAM3)
 
 IF(NOT CMAKE_BUILD_TYPE)
@@ -7,6 +7,9 @@ ENDIF()
 
 MESSAGE("Build type: " ${CMAKE_BUILD_TYPE})
 
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS}  -Wall   -O3")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall   -O3")
 set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -march=native")
@@ -14,33 +17,77 @@ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -march=native")
 
 # Check C++11 or C++0x support
 include(CheckCXXCompilerFlag)
-CHECK_CXX_COMPILER_FLAG("-std=c++11" COMPILER_SUPPORTS_CXX11)
-CHECK_CXX_COMPILER_FLAG("-std=c++0x" COMPILER_SUPPORTS_CXX0X)
-if(COMPILER_SUPPORTS_CXX11)
-   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
-   add_definitions(-DCOMPILEDWITHC11)
-   message(STATUS "Using flag -std=c++11.")
-elseif(COMPILER_SUPPORTS_CXX0X)
-   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++0x")
-   add_definitions(-DCOMPILEDWITHC0X)
-   message(STATUS "Using flag -std=c++0x.")
-else()
-   message(FATAL_ERROR "The compiler ${CMAKE_CXX_COMPILER} has no C++11 support. Please use a different C++ compiler.")
-endif()
+# CHECK_CXX_COMPILER_FLAG("-std=c++11" COMPILER_SUPPORTS_CXX11)
+# CHECK_CXX_COMPILER_FLAG("-std=c++0x" COMPILER_SUPPORTS_CXX0X)
+# if(COMPILER_SUPPORTS_CXX11)
+#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
+#    add_definitions(-DCOMPILEDWITHC11)
+#    message(STATUS "Using flag -std=c++11.")
+# elseif(COMPILER_SUPPORTS_CXX0X)
+#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++0x")
+#    add_definitions(-DCOMPILEDWITHC0X)
+#    message(STATUS "Using flag -std=c++0x.")
+# else()
+#    message(FATAL_ERROR "The compiler ${CMAKE_CXX_COMPILER} has no C++11 support. Please use a different C++ compiler.")
+# endif()
+
+add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/bigobj>")
+add_definitions(-D_HAS_STD_BYTE=0)
+add_definitions(-DNOMINMAX)
+# add_definitions(-DCOMPILEWITHC11)
+# add_definitions(-DORB_SLAM_EXPORTS)
+
 
 LIST(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake_modules)
 
-find_package(OpenCV 4.4)
-   if(NOT OpenCV_FOUND)
-      message(FATAL_ERROR "OpenCV > 4.4 not found.")
-   endif()
+set(OpenCV_ROOT "D:/_installed/opencv-4.x/x64/vc17/lib")
+message("OpenCV_ROOT is " ${OpenCV_ROOT})
+find_package(OpenCV REQUIRED)
+if(OpenCV_FOUND)
+  message("OpenCV found.")
+else()
+  message(FATAL_ERROR "OpenCV not found.")
+endif()
 
 MESSAGE("OPENCV VERSION:")
 MESSAGE(${OpenCV_VERSION})
 
-find_package(Eigen3 3.1.0 REQUIRED)
+find_package(Eigen3 REQUIRED)
+find_package(Threads REQUIRED)
+
+set(Pangolin_ROOT "D:/_installed/Pangolin/lib/cmake/Pangolin")
 find_package(Pangolin REQUIRED)
 find_package(realsense2)
+
+set(Boost_ROOT "D:/_installed/boost_1_89_0/lib/cmake/Boost-1.89.0")
+message("Boost_ROOT is " ${Boost_ROOT})
+find_package(Boost REQUIRED COMPONENTS serialization)
+if(Boost_FOUND)
+  message(STATUS "Boost Found: ${Boost_VERSION}")
+  message(STATUS "Serialization: ${Boost_SERIALIZATION_LIBRARY}")
+  include_directories(${Boost_INCLUDE_DIRS})
+else()
+  message(FATAL_ERROR "Boost not found.")
+endif()
+
+set(GLEW_ROOT "D:/_installed/glew-2.2.0")
+find_package(GLEW REQUIRED)
+if(GLEW_FOUND)
+  message(STATUS "GLEW Include Dir: ${GLEW_INCLUDE_DIRS}")
+  message(STATUS "GLEW Library: ${GLEW_LIBRARIES}")
+  
+  include_directories(${GLEW_INCLUDE_DIRS})
+  # link_libraries(${GLEW_LIBRARIES})
+endif()
+
+set(OpenSSL_ROOT "D:/_installed/openssl-firedaemon")
+find_package(OpenSSL REQUIRED)
+if(OpenSSL_FOUND)
+  message("OpenSSL FOUND")
+endif()
+
+set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT}/include")
+set(OPENSSL_LIB_DIR "${OPENSSL_ROOT}/lib")
 
 include_directories(
 ${PROJECT_SOURCE_DIR}
@@ -119,10 +166,10 @@ target_link_libraries(${PROJECT_NAME}
 ${OpenCV_LIBS}
 ${EIGEN3_LIBS}
 ${Pangolin_LIBRARIES}
-${PROJECT_SOURCE_DIR}/Thirdparty/DBoW2/lib/libDBoW2.so
-${PROJECT_SOURCE_DIR}/Thirdparty/g2o/lib/libg2o.so
--lboost_serialization
--lcrypto
+${PROJECT_SOURCE_DIR}/Thirdparty/DBoW2/lib/Debug/DBoW2.lib
+${PROJECT_SOURCE_DIR}/Thirdparty/g2o/bin/Debug/g2o.lib
+${Boost_SERIALIZATION_LIBRARY}
+OpenSSL::Crypto
 )
 
 # If RealSense SDK is found the library is added and its examples compiled

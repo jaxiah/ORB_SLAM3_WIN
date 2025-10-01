@@ -21,7 +21,12 @@
 #define SYSTEM_H
 
 
+#ifdef _WIN32
+#include <windows.h>
+#define usleep(useconds) Sleep((useconds + 999) / 1000)
+#else
 #include <unistd.h>
+#endif
 #include<stdio.h>
 #include<stdlib.h>
 #include<string>
