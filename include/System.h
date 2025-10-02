@@ -26,6 +26,17 @@
 #else
 #include <unistd.h>
 #endif
+
+#ifdef _WIN32
+#ifdef ORB_SLAM3_EXPORTS
+#define ORB_SLAM3_API __declspec(dllexport)
+#else
+#define ORB_SLAM3_API __declspec(dllimport)
+#endif
+#else
+#define ORB_SLAM3_API
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -76,7 +87,7 @@ class LocalMapping;
 class LoopClosing;
 class Settings;
 
-class System {
+class ORB_SLAM3_API System {
  public:
   // Input sensor
   enum eSensor {
