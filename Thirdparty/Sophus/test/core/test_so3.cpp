@@ -1,7 +1,7 @@
 #include <iostream>
-
 #include <sophus/interpolate.hpp>
 #include <sophus/so3.hpp>
+
 #include "tests.hpp"
 
 // Explicit instantiate all class templates so that all member methods
@@ -28,31 +28,25 @@ class Tests {
   Scalar const kPi = Constants<Scalar>::pi();
 
   Tests() {
-    so3_vec_.push_back(SO3Type(Eigen::Quaternion<Scalar>(
-        Scalar(0.1e-11), Scalar(0.), Scalar(1.), Scalar(0.))));
-    so3_vec_.push_back(SO3Type(Eigen::Quaternion<Scalar>(
-        Scalar(-1), Scalar(0.00001), Scalar(0.0), Scalar(0.0))));
     so3_vec_.push_back(
-        SO3Type::exp(Point(Scalar(0.2), Scalar(0.5), Scalar(0.0))));
+        SO3Type(Eigen::Quaternion<Scalar>(Scalar(0.1e-11), Scalar(0.), Scalar(1.), Scalar(0.))));
     so3_vec_.push_back(
-        SO3Type::exp(Point(Scalar(0.2), Scalar(0.5), Scalar(-1.0))));
+        SO3Type(Eigen::Quaternion<Scalar>(Scalar(-1), Scalar(0.00001), Scalar(0.0), Scalar(0.0))));
+    so3_vec_.push_back(SO3Type::exp(Point(Scalar(0.2), Scalar(0.5), Scalar(0.0))));
+    so3_vec_.push_back(SO3Type::exp(Point(Scalar(0.2), Scalar(0.5), Scalar(-1.0))));
     so3_vec_.push_back(SO3Type::exp(Point(Scalar(0.), Scalar(0.), Scalar(0.))));
-    so3_vec_.push_back(
-        SO3Type::exp(Point(Scalar(0.), Scalar(0.), Scalar(0.00001))));
+    so3_vec_.push_back(SO3Type::exp(Point(Scalar(0.), Scalar(0.), Scalar(0.00001))));
     so3_vec_.push_back(SO3Type::exp(Point(kPi, Scalar(0), Scalar(0))));
-    so3_vec_.push_back(
-        SO3Type::exp(Point(Scalar(0.2), Scalar(0.5), Scalar(0.0))) *
-        SO3Type::exp(Point(kPi, Scalar(0), Scalar(0))) *
-        SO3Type::exp(Point(Scalar(-0.2), Scalar(-0.5), Scalar(-0.0))));
-    so3_vec_.push_back(
-        SO3Type::exp(Point(Scalar(0.3), Scalar(0.5), Scalar(0.1))) *
-        SO3Type::exp(Point(kPi, Scalar(0), Scalar(0))) *
-        SO3Type::exp(Point(Scalar(-0.3), Scalar(-0.5), Scalar(-0.1))));
+    so3_vec_.push_back(SO3Type::exp(Point(Scalar(0.2), Scalar(0.5), Scalar(0.0))) *
+                       SO3Type::exp(Point(kPi, Scalar(0), Scalar(0))) *
+                       SO3Type::exp(Point(Scalar(-0.2), Scalar(-0.5), Scalar(-0.0))));
+    so3_vec_.push_back(SO3Type::exp(Point(Scalar(0.3), Scalar(0.5), Scalar(0.1))) *
+                       SO3Type::exp(Point(kPi, Scalar(0), Scalar(0))) *
+                       SO3Type::exp(Point(Scalar(-0.3), Scalar(-0.5), Scalar(-0.1))));
     tangent_vec_.push_back(Tangent(Scalar(0), Scalar(0), Scalar(0)));
     tangent_vec_.push_back(Tangent(Scalar(1), Scalar(0), Scalar(0)));
     tangent_vec_.push_back(Tangent(Scalar(0), Scalar(1), Scalar(0)));
-    tangent_vec_.push_back(
-        Tangent(Scalar(kPi / 2.), Scalar(kPi / 2.), Scalar(0)));
+    tangent_vec_.push_back(Tangent(Scalar(kPi / 2.), Scalar(kPi / 2.), Scalar(0)));
     tangent_vec_.push_back(Tangent(Scalar(-1), Scalar(1), Scalar(0)));
     tangent_vec_.push_back(Tangent(Scalar(20), Scalar(-1), Scalar(0)));
     tangent_vec_.push_back(Tangent(Scalar(30), Scalar(5), Scalar(-1)));
@@ -82,7 +76,7 @@ class Tests {
     // Test that the complex number magnitude stays close to one.
     SO3Type current_q;
     for (size_t i = 0; i < 1000; ++i) {
-      for (SO3Type const& q : so3_vec_) {
+      for (SO3Type const &q : so3_vec_) {
         current_q *= q;
       }
     }
@@ -93,31 +87,24 @@ class Tests {
 
   bool testRawDataAcces() {
     bool passed = true;
-    Eigen::Matrix<Scalar, 4, 1> raw = {Scalar(0), Scalar(1), Scalar(0),
-                                       Scalar(0)};
+    Eigen::Matrix<Scalar, 4, 1> raw = {Scalar(0), Scalar(1), Scalar(0), Scalar(0)};
     Eigen::Map<SO3Type const> map_of_const_so3(raw.data());
-    SOPHUS_TEST_APPROX(passed,
-                       map_of_const_so3.unit_quaternion().coeffs().eval(), raw,
+    SOPHUS_TEST_APPROX(passed, map_of_const_so3.unit_quaternion().coeffs().eval(), raw,
                        Constants<Scalar>::epsilon());
-    SOPHUS_TEST_EQUAL(
-        passed, map_of_const_so3.unit_quaternion().coeffs().data(), raw.data());
+    SOPHUS_TEST_EQUAL(passed, map_of_const_so3.unit_quaternion().coeffs().data(), raw.data());
     Eigen::Map<SO3Type const> const_shallow_copy = map_of_const_so3;
-    SOPHUS_TEST_EQUAL(passed,
-                      const_shallow_copy.unit_quaternion().coeffs().eval(),
+    SOPHUS_TEST_EQUAL(passed, const_shallow_copy.unit_quaternion().coeffs().eval(),
                       map_of_const_so3.unit_quaternion().coeffs().eval());
 
-    Eigen::Matrix<Scalar, 4, 1> raw2 = {Scalar(1), Scalar(0), Scalar(0),
-                                        Scalar(0)};
+    Eigen::Matrix<Scalar, 4, 1> raw2 = {Scalar(1), Scalar(0), Scalar(0), Scalar(0)};
     Eigen::Map<SO3Type> map_of_so3(raw.data());
     Eigen::Quaternion<Scalar> quat;
     quat.coeffs() = raw2;
     map_of_so3.setQuaternion(quat);
-    SOPHUS_TEST_APPROX(passed, map_of_so3.unit_quaternion().coeffs().eval(),
-                       raw2, Constants<Scalar>::epsilon());
-    SOPHUS_TEST_EQUAL(passed, map_of_so3.unit_quaternion().coeffs().data(),
-                      raw.data());
-    SOPHUS_TEST_NEQ(passed, map_of_so3.unit_quaternion().coeffs().data(),
-                    quat.coeffs().data());
+    SOPHUS_TEST_APPROX(passed, map_of_so3.unit_quaternion().coeffs().eval(), raw2,
+                       Constants<Scalar>::epsilon());
+    SOPHUS_TEST_EQUAL(passed, map_of_so3.unit_quaternion().coeffs().data(), raw.data());
+    SOPHUS_TEST_NEQ(passed, map_of_so3.unit_quaternion().coeffs().data(), quat.coeffs().data());
     Eigen::Map<SO3Type> shallow_copy = map_of_so3;
     SOPHUS_TEST_EQUAL(passed, shallow_copy.unit_quaternion().coeffs().eval(),
                       map_of_so3.unit_quaternion().coeffs().eval());
@@ -136,15 +123,12 @@ class Tests {
       SOPHUS_TEST_EQUAL(passed, so3.data()[i], raw.data()[i]);
     }
 
-    SOPHUS_TEST_EQUAL(
-        passed, SO3Type::rotX(Scalar(0.2)).matrix(),
-        SO3Type::exp(Point(Scalar(0.2), Scalar(0), Scalar(0))).matrix());
-    SOPHUS_TEST_EQUAL(
-        passed, SO3Type::rotY(Scalar(-0.2)).matrix(),
-        SO3Type::exp(Point(Scalar(0), Scalar(-0.2), Scalar(0))).matrix());
-    SOPHUS_TEST_EQUAL(
-        passed, SO3Type::rotZ(Scalar(1.1)).matrix(),
-        SO3Type::exp(Point(Scalar(0), Scalar(0), Scalar(1.1))).matrix());
+    SOPHUS_TEST_EQUAL(passed, SO3Type::rotX(Scalar(0.2)).matrix(),
+                      SO3Type::exp(Point(Scalar(0.2), Scalar(0), Scalar(0))).matrix());
+    SOPHUS_TEST_EQUAL(passed, SO3Type::rotY(Scalar(-0.2)).matrix(),
+                      SO3Type::exp(Point(Scalar(0), Scalar(-0.2), Scalar(0))).matrix());
+    SOPHUS_TEST_EQUAL(passed, SO3Type::rotZ(Scalar(1.1)).matrix(),
+                      SO3Type::exp(Point(Scalar(0), Scalar(0), Scalar(1.1))).matrix());
 
     Vector4<Scalar> data1(Scalar{1}, Scalar{0}, Scalar{0}, Scalar{0});
     Vector4<Scalar> data2(Scalar{0}, Scalar{1}, Scalar{0}, Scalar{0});
@@ -193,13 +177,11 @@ class Tests {
       std::normal_distribution<Scalar> normal(0, 10);
 
       // Pick a random plane to split the output space by
-      Point plane_normal(normal(generator), normal(generator),
-                         normal(generator));
+      Point plane_normal(normal(generator), normal(generator), normal(generator));
       plane_normal /= plane_normal.norm();
 
       // Pick a random point to be rotated
-      Point input_point(normal(generator), normal(generator),
-                        normal(generator));
+      Point input_point(normal(generator), normal(generator), normal(generator));
       input_point /= input_point.norm();
 
       // Randomly rotate points and track # that land on each side of plane
@@ -216,9 +198,8 @@ class Tests {
 
       // Chi-square computation, compare against critical value (p=0.01)
       double expected_count = static_cast<double>(samples) / 2.0;
-      double chi_square =
-          pow(positive_count - expected_count, 2.0) / expected_count +
-          pow(negative_count - expected_count, 2.0) / expected_count;
+      double chi_square = pow(positive_count - expected_count, 2.0) / expected_count +
+                          pow(negative_count - expected_count, 2.0) / expected_count;
       SOPHUS_TEST(passed, chi_square < 6.635);
     }
 
@@ -239,12 +220,10 @@ class Tests {
       SO3Type so3 = SO3Type::fitToSO3(R);
       SO3Type so3_2 = SO3Type::fitToSO3(so3.matrix());
 
-      SOPHUS_TEST_APPROX(passed, so3.matrix(), so3_2.matrix(),
-                         Constants<Scalar>::epsilon());
+      SOPHUS_TEST_APPROX(passed, so3.matrix(), so3_2.matrix(), Constants<Scalar>::epsilon());
     }
 
-    for (Scalar const angle :
-         {Scalar(0.0), Scalar(0.1), Scalar(0.3), Scalar(-0.7)}) {
+    for (Scalar const angle : {Scalar(0.0), Scalar(0.1), Scalar(0.3), Scalar(-0.7)}) {
       SOPHUS_TEST_APPROX(passed, SO3Type::rotX(angle).angleX(), angle,
                          Constants<Scalar>::epsilon());
       SOPHUS_TEST_APPROX(passed, SO3Type::rotY(angle).angleY(), angle,

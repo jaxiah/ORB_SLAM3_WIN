@@ -1,6 +1,6 @@
 #include <iostream>
-
 #include <sophus/rxso3.hpp>
+
 #include "tests.hpp"
 
 // Explicit instantiate all class templates so that all member methods
@@ -30,32 +30,25 @@ class Tests {
   Scalar const kPi = Constants<Scalar>::pi();
 
   Tests() {
-    rxso3_vec_.push_back(RxSO3Type::exp(
-        Tangent(Scalar(0.2), Scalar(0.5), Scalar(0.0), Scalar(1.))));
-    rxso3_vec_.push_back(RxSO3Type::exp(
-        Tangent(Scalar(0.2), Scalar(0.5), Scalar(-1.0), Scalar(1.1))));
-    rxso3_vec_.push_back(RxSO3Type::exp(
-        Tangent(Scalar(0.), Scalar(0.), Scalar(0.), Scalar(1.1))));
-    rxso3_vec_.push_back(RxSO3Type::exp(
-        Tangent(Scalar(0.), Scalar(0.), Scalar(0.00001), Scalar(0.))));
-    rxso3_vec_.push_back(RxSO3Type::exp(
-        Tangent(Scalar(0.), Scalar(0.), Scalar(0.00001), Scalar(0.00001))));
-    rxso3_vec_.push_back(RxSO3Type::exp(
-        Tangent(Scalar(0.), Scalar(0.), Scalar(0.00001), Scalar(0))));
     rxso3_vec_.push_back(
-        RxSO3Type::exp(Tangent(kPi, Scalar(0), Scalar(0), Scalar(0.9))));
+        RxSO3Type::exp(Tangent(Scalar(0.2), Scalar(0.5), Scalar(0.0), Scalar(1.))));
     rxso3_vec_.push_back(
-        RxSO3Type::exp(
-            Tangent(Scalar(0.2), Scalar(-0.5), Scalar(0), Scalar(0))) *
+        RxSO3Type::exp(Tangent(Scalar(0.2), Scalar(0.5), Scalar(-1.0), Scalar(1.1))));
+    rxso3_vec_.push_back(RxSO3Type::exp(Tangent(Scalar(0.), Scalar(0.), Scalar(0.), Scalar(1.1))));
+    rxso3_vec_.push_back(
+        RxSO3Type::exp(Tangent(Scalar(0.), Scalar(0.), Scalar(0.00001), Scalar(0.))));
+    rxso3_vec_.push_back(
+        RxSO3Type::exp(Tangent(Scalar(0.), Scalar(0.), Scalar(0.00001), Scalar(0.00001))));
+    rxso3_vec_.push_back(
+        RxSO3Type::exp(Tangent(Scalar(0.), Scalar(0.), Scalar(0.00001), Scalar(0))));
+    rxso3_vec_.push_back(RxSO3Type::exp(Tangent(kPi, Scalar(0), Scalar(0), Scalar(0.9))));
+    rxso3_vec_.push_back(RxSO3Type::exp(Tangent(Scalar(0.2), Scalar(-0.5), Scalar(0), Scalar(0))) *
+                         RxSO3Type::exp(Tangent(kPi, Scalar(0), Scalar(0), Scalar(0))) *
+                         RxSO3Type::exp(Tangent(-Scalar(0.2), Scalar(-0.5), Scalar(0), Scalar(0))));
+    rxso3_vec_.push_back(
+        RxSO3Type::exp(Tangent(Scalar(0.3), Scalar(0.5), Scalar(0.1), Scalar(0))) *
         RxSO3Type::exp(Tangent(kPi, Scalar(0), Scalar(0), Scalar(0))) *
-        RxSO3Type::exp(
-            Tangent(-Scalar(0.2), Scalar(-0.5), Scalar(0), Scalar(0))));
-    rxso3_vec_.push_back(
-        RxSO3Type::exp(
-            Tangent(Scalar(0.3), Scalar(0.5), Scalar(0.1), Scalar(0))) *
-        RxSO3Type::exp(Tangent(kPi, Scalar(0), Scalar(0), Scalar(0))) *
-        RxSO3Type::exp(
-            Tangent(Scalar(-0.3), Scalar(-0.5), Scalar(-0.1), Scalar(0))));
+        RxSO3Type::exp(Tangent(Scalar(-0.3), Scalar(-0.5), Scalar(-0.1), Scalar(0))));
 
     Tangent tmp;
     tmp << Scalar(0), Scalar(0), Scalar(0), Scalar(0);
@@ -96,43 +89,35 @@ class Tests {
     bool passed = true;
     RxSO3Type small1(Constants<Scalar>::epsilon(), SO3Type());
     RxSO3Type small2(Constants<Scalar>::epsilon(),
-                     SO3Type::exp(Vector3<Scalar>(Constants<Scalar>::pi(),
-                                                  Scalar(0), Scalar(0))));
+                     SO3Type::exp(Vector3<Scalar>(Constants<Scalar>::pi(), Scalar(0), Scalar(0))));
     RxSO3Type saturated_product = small1 * small2;
-    SOPHUS_TEST_APPROX(passed, saturated_product.scale(),
-                       Constants<Scalar>::epsilon(),
+    SOPHUS_TEST_APPROX(passed, saturated_product.scale(), Constants<Scalar>::epsilon(),
                        Constants<Scalar>::epsilon());
     SOPHUS_TEST_APPROX(passed, saturated_product.so3().matrix(),
-                       (small1.so3() * small2.so3()).matrix(),
-                       Constants<Scalar>::epsilon());
+                       (small1.so3() * small2.so3()).matrix(), Constants<Scalar>::epsilon());
     return passed;
   }
 
   bool testRawDataAcces() {
     bool passed = true;
-    Eigen::Matrix<Scalar, 4, 1> raw = {Scalar(0), Scalar(1), Scalar(0),
-                                       Scalar(0)};
+    Eigen::Matrix<Scalar, 4, 1> raw = {Scalar(0), Scalar(1), Scalar(0), Scalar(0)};
     Eigen::Map<RxSO3Type const> map_of_const_rxso3(raw.data());
-    SOPHUS_TEST_APPROX(passed, map_of_const_rxso3.quaternion().coeffs().eval(),
-                       raw, Constants<Scalar>::epsilon());
-    SOPHUS_TEST_EQUAL(passed, map_of_const_rxso3.quaternion().coeffs().data(),
-                      raw.data());
+    SOPHUS_TEST_APPROX(passed, map_of_const_rxso3.quaternion().coeffs().eval(), raw,
+                       Constants<Scalar>::epsilon());
+    SOPHUS_TEST_EQUAL(passed, map_of_const_rxso3.quaternion().coeffs().data(), raw.data());
     Eigen::Map<RxSO3Type const> const_shallow_copy = map_of_const_rxso3;
     SOPHUS_TEST_EQUAL(passed, const_shallow_copy.quaternion().coeffs().eval(),
                       map_of_const_rxso3.quaternion().coeffs().eval());
 
-    Eigen::Matrix<Scalar, 4, 1> raw2 = {Scalar(1), Scalar(0), Scalar(0),
-                                        Scalar(0)};
+    Eigen::Matrix<Scalar, 4, 1> raw2 = {Scalar(1), Scalar(0), Scalar(0), Scalar(0)};
     Eigen::Map<RxSO3Type> map_of_rxso3(raw.data());
     Eigen::Quaternion<Scalar> quat;
     quat.coeffs() = raw2;
     map_of_rxso3.setQuaternion(quat);
     SOPHUS_TEST_APPROX(passed, map_of_rxso3.quaternion().coeffs().eval(), raw2,
                        Constants<Scalar>::epsilon());
-    SOPHUS_TEST_EQUAL(passed, map_of_rxso3.quaternion().coeffs().data(),
-                      raw.data());
-    SOPHUS_TEST_NEQ(passed, map_of_rxso3.quaternion().coeffs().data(),
-                    quat.coeffs().data());
+    SOPHUS_TEST_EQUAL(passed, map_of_rxso3.quaternion().coeffs().data(), raw.data());
+    SOPHUS_TEST_NEQ(passed, map_of_rxso3.quaternion().coeffs().data(), quat.coeffs().data());
     Eigen::Map<RxSO3Type> shallow_copy = map_of_rxso3;
     SOPHUS_TEST_EQUAL(passed, shallow_copy.quaternion().coeffs().eval(),
                       map_of_rxso3.quaternion().coeffs().eval());
@@ -153,8 +138,7 @@ class Tests {
 
     // regression: test that rotationMatrix API doesn't change underlying value
     // for non-const-map and compiles at all for const-map
-    Eigen::Matrix<Scalar, 4, 1> raw3 = {Scalar(2), Scalar(0), Scalar(0),
-                                        Scalar(0)};
+    Eigen::Matrix<Scalar, 4, 1> raw3 = {Scalar(2), Scalar(0), Scalar(0), Scalar(0)};
     Eigen::Map<RxSO3Type> map_of_rxso3_3(raw3.data());
     Eigen::Map<const RxSO3Type> const_map_of_rxso3_3(raw3.data());
     RxSO3Type rxso3_copy3 = map_of_rxso3_3;
@@ -163,14 +147,12 @@ class Tests {
     const RotationMatrixType r = map_of_rxso3_3.rotationMatrix();
     SOPHUS_TEST_APPROX(passed, r_ref, r, Constants<Scalar>::epsilon());
     SOPHUS_TEST_APPROX(passed, map_of_rxso3_3.quaternion().coeffs().eval(),
-                       rxso3_copy3.quaternion().coeffs().eval(),
-                       Constants<Scalar>::epsilon());
+                       rxso3_copy3.quaternion().coeffs().eval(), Constants<Scalar>::epsilon());
 
     const RotationMatrixType r_const = const_map_of_rxso3_3.rotationMatrix();
     SOPHUS_TEST_APPROX(passed, r_ref, r_const, Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(
-        passed, const_map_of_rxso3_3.quaternion().coeffs().eval(),
-        rxso3_copy3.quaternion().coeffs().eval(), Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, const_map_of_rxso3_3.quaternion().coeffs().eval(),
+                       rxso3_copy3.quaternion().coeffs().eval(), Constants<Scalar>::epsilon());
 
     Eigen::Matrix<Scalar, 4, 1> data1, data2;
     data1 << Scalar(.1), Scalar(.2), Scalar(.3), Scalar(.4);
@@ -188,8 +170,7 @@ class Tests {
     SOPHUS_TEST_EQUAL(passed, map1.matrix(), copy.matrix());
 
     // type -> map assignment
-    copy = RxSO3Type::exp(Tangent(Scalar(0.2), Scalar(0.5),
-                                  Scalar(-1.0), Scalar(1.1)));
+    copy = RxSO3Type::exp(Tangent(Scalar(0.2), Scalar(0.5), Scalar(-1.0), Scalar(1.1)));
     map1 = copy;
     SOPHUS_TEST_EQUAL(passed, map1.matrix(), copy.matrix());
 
@@ -201,32 +182,26 @@ class Tests {
     RxSO3Type rxso3;
     Scalar scale(1.2);
     rxso3.setScale(scale);
-    SOPHUS_TEST_APPROX(passed, scale, rxso3.scale(),
-                       Constants<Scalar>::epsilon(), "setScale");
+    SOPHUS_TEST_APPROX(passed, scale, rxso3.scale(), Constants<Scalar>::epsilon(), "setScale");
     auto so3 = rxso3_vec_[0].so3();
     rxso3.setSO3(so3);
-    SOPHUS_TEST_APPROX(passed, scale, rxso3.scale(),
-                       Constants<Scalar>::epsilon(), "setScale");
+    SOPHUS_TEST_APPROX(passed, scale, rxso3.scale(), Constants<Scalar>::epsilon(), "setScale");
     SOPHUS_TEST_APPROX(passed, RxSO3Type(scale, so3).matrix(), rxso3.matrix(),
                        Constants<Scalar>::epsilon(), "RxSO3(scale, SO3)");
-    SOPHUS_TEST_APPROX(passed, RxSO3Type(scale, so3.matrix()).matrix(),
-                       rxso3.matrix(), Constants<Scalar>::epsilon(),
-                       "RxSO3(scale, SO3)");
-    Matrix3<Scalar> R =
-        SO3<Scalar>::exp(Point(Scalar(0.2), Scalar(0.5), Scalar(-1.0)))
-            .matrix();
+    SOPHUS_TEST_APPROX(passed, RxSO3Type(scale, so3.matrix()).matrix(), rxso3.matrix(),
+                       Constants<Scalar>::epsilon(), "RxSO3(scale, SO3)");
+    Matrix3<Scalar> R = SO3<Scalar>::exp(Point(Scalar(0.2), Scalar(0.5), Scalar(-1.0))).matrix();
     Matrix3<Scalar> sR = R * Scalar(1.3);
-    SOPHUS_TEST_APPROX(passed, RxSO3Type(sR).matrix(), sR,
-                       Constants<Scalar>::epsilon(), "RxSO3(sR)");
+    SOPHUS_TEST_APPROX(passed, RxSO3Type(sR).matrix(), sR, Constants<Scalar>::epsilon(),
+                       "RxSO3(sR)");
     rxso3.setScaledRotationMatrix(sR);
     SOPHUS_TEST_APPROX(passed, sR, rxso3.matrix(), Constants<Scalar>::epsilon(),
                        "setScaleRotationMatrix");
     rxso3.setScale(scale);
     rxso3.setRotationMatrix(R);
-    SOPHUS_TEST_APPROX(passed, R, rxso3.rotationMatrix(),
-                       Constants<Scalar>::epsilon(), "setRotationMatrix");
-    SOPHUS_TEST_APPROX(passed, scale, rxso3.scale(),
-                       Constants<Scalar>::epsilon(), "setScale");
+    SOPHUS_TEST_APPROX(passed, R, rxso3.rotationMatrix(), Constants<Scalar>::epsilon(),
+                       "setRotationMatrix");
+    SOPHUS_TEST_APPROX(passed, scale, rxso3.scale(), Constants<Scalar>::epsilon(), "setScale");
 
     return passed;
   }

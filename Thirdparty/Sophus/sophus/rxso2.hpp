@@ -24,8 +24,7 @@ struct traits<Sophus::RxSO2<Scalar_, Options_>> {
 };
 
 template <class Scalar_, int Options_>
-struct traits<Map<Sophus::RxSO2<Scalar_>, Options_>>
-    : traits<Sophus::RxSO2<Scalar_, Options_>> {
+struct traits<Map<Sophus::RxSO2<Scalar_>, Options_>> : traits<Sophus::RxSO2<Scalar_, Options_>> {
   static constexpr int Options = Options_;
   using Scalar = Scalar_;
   using ComplexType = Map<Sophus::Vector2<Scalar>, Options>;
@@ -102,8 +101,8 @@ class RxSO2Base {
   /// types, as well as other compatible scalar types such as Ceres::Jet and
   /// double scalars with RxSO2 operations.
   template <typename OtherDerived>
-  using ReturnScalar = typename Eigen::ScalarBinaryOpTraits<
-      Scalar, typename OtherDerived::Scalar>::ReturnType;
+  using ReturnScalar =
+      typename Eigen::ScalarBinaryOpTraits<Scalar, typename OtherDerived::Scalar>::ReturnType;
 
   template <typename OtherDerived>
   using RxSO2Product = RxSO2<ReturnScalar<OtherDerived>>;
@@ -143,18 +142,17 @@ class RxSO2Base {
   /// Note: The first parameter represents the real part, while the
   /// second parameter represent the imaginary part.
   ///
-  SOPHUS_FUNC Scalar* data() { return complex_nonconst().data(); }
+  SOPHUS_FUNC Scalar *data() { return complex_nonconst().data(); }
 
   /// Const version of data() above.
   ///
-  SOPHUS_FUNC Scalar const* data() const { return complex().data(); }
+  SOPHUS_FUNC Scalar const *data() const { return complex().data(); }
 
   /// Returns group inverse.
   ///
   SOPHUS_FUNC RxSO2<Scalar> inverse() const {
     Scalar squared_scale = complex().squaredNorm();
-    return RxSO2<Scalar>(complex().x() / squared_scale,
-                         -complex().y() / squared_scale);
+    return RxSO2<Scalar>(complex().x() / squared_scale, -complex().y() / squared_scale);
   }
 
   /// Logarithmic map
@@ -193,8 +191,7 @@ class RxSO2Base {
   /// Assignment-like operator from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC RxSO2Base<Derived>& operator=(
-      RxSO2Base<OtherDerived> const& other) {
+  SOPHUS_FUNC RxSO2Base<Derived> &operator=(RxSO2Base<OtherDerived> const &other) {
     complex_nonconst() = other.complex();
     return *this;
   }
@@ -206,23 +203,20 @@ class RxSO2Base {
   /// order to ensure the class invariant.
   ///
   template <typename OtherDerived>
-  SOPHUS_FUNC RxSO2Product<OtherDerived> operator*(
-      RxSO2Base<OtherDerived> const& other) const {
+  SOPHUS_FUNC RxSO2Product<OtherDerived> operator*(RxSO2Base<OtherDerived> const &other) const {
     using ResultT = ReturnScalar<OtherDerived>;
 
     Scalar lhs_real = complex().x();
     Scalar lhs_imag = complex().y();
-    typename OtherDerived::Scalar const& rhs_real = other.complex().x();
-    typename OtherDerived::Scalar const& rhs_imag = other.complex().y();
+    typename OtherDerived::Scalar const &rhs_real = other.complex().x();
+    typename OtherDerived::Scalar const &rhs_imag = other.complex().y();
     /// complex multiplication
     typename RxSO2Product<OtherDerived>::ComplexType result_complex(
-        lhs_real * rhs_real - lhs_imag * rhs_imag,
-        lhs_real * rhs_imag + lhs_imag * rhs_real);
+        lhs_real * rhs_real - lhs_imag * rhs_imag, lhs_real * rhs_imag + lhs_imag * rhs_real);
 
     const ResultT squared_scale = result_complex.squaredNorm();
 
-    if (squared_scale <
-        Constants<ResultT>::epsilon() * Constants<ResultT>::epsilon()) {
+    if (squared_scale < Constants<ResultT>::epsilon() * Constants<ResultT>::epsilon()) {
       /// Saturation to ensure class invariant.
       result_complex.normalize();
       result_complex *= Constants<ResultT>::epsilon();
@@ -238,20 +232,17 @@ class RxSO2Base {
   ///   ``p_bar = s * (bar_R_foo * p_foo)``.
   ///
   template <typename PointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<PointDerived, 2>::value>::type>
-  SOPHUS_FUNC PointProduct<PointDerived> operator*(
-      Eigen::MatrixBase<PointDerived> const& p) const {
+            typename = typename std::enable_if<IsFixedSizeVector<PointDerived, 2>::value>::type>
+  SOPHUS_FUNC PointProduct<PointDerived> operator*(Eigen::MatrixBase<PointDerived> const &p) const {
     return matrix() * p;
   }
 
   /// Group action on homogeneous 2-points. See above for more details.
   ///
   template <typename HPointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<HPointDerived, 3>::value>::type>
+            typename = typename std::enable_if<IsFixedSizeVector<HPointDerived, 3>::value>::type>
   SOPHUS_FUNC HomogeneousPointProduct<HPointDerived> operator*(
-      Eigen::MatrixBase<HPointDerived> const& p) const {
+      Eigen::MatrixBase<HPointDerived> const &p) const {
     const auto rsp = *this * p.template head<2>();
     return HomogeneousPointProduct<HPointDerived>(rsp(0), rsp(1), p(2));
   }
@@ -264,7 +255,7 @@ class RxSO2Base {
   /// Origin ``o`` is rotated and scaled
   /// Direction ``d`` is rotated (preserving it's norm)
   ///
-  SOPHUS_FUNC Line operator*(Line const& l) const {
+  SOPHUS_FUNC Line operator*(Line const &l) const {
     return Line((*this) * l.origin(), (*this) * l.direction() / scale());
   }
 
@@ -277,9 +268,8 @@ class RxSO2Base {
   template <typename OtherDerived,
             typename = typename std::enable_if<
                 std::is_same<Scalar, ReturnScalar<OtherDerived>>::value>::type>
-  SOPHUS_FUNC RxSO2Base<Derived>& operator*=(
-      RxSO2Base<OtherDerived> const& other) {
-    *static_cast<Derived*>(this) = *this * other;
+  SOPHUS_FUNC RxSO2Base<Derived> &operator*=(RxSO2Base<OtherDerived> const &other) {
+    *static_cast<Derived *>(this) = *this * other;
     return *this;
   }
 
@@ -287,24 +277,21 @@ class RxSO2Base {
   ///
   /// It returns (c[0], c[1]), with c being the  complex number.
   ///
-  SOPHUS_FUNC Sophus::Vector<Scalar, num_parameters> params() const {
-    return complex();
-  }
+  SOPHUS_FUNC Sophus::Vector<Scalar, num_parameters> params() const { return complex(); }
 
   /// Sets non-zero complex
   ///
   /// Precondition: ``z`` must not be close to zero.
-  SOPHUS_FUNC void setComplex(Vector2<Scalar> const& z) {
-    SOPHUS_ENSURE(z.squaredNorm() > Constants<Scalar>::epsilon() *
-                                        Constants<Scalar>::epsilon(),
+  SOPHUS_FUNC void setComplex(Vector2<Scalar> const &z) {
+    SOPHUS_ENSURE(z.squaredNorm() > Constants<Scalar>::epsilon() * Constants<Scalar>::epsilon(),
                   "Scale factor must be greater-equal epsilon.");
-    static_cast<Derived*>(this)->complex_nonconst() = z;
+    static_cast<Derived *>(this)->complex_nonconst() = z;
   }
 
   /// Accessor of complex.
   ///
-  SOPHUS_FUNC ComplexType const& complex() const {
-    return static_cast<Derived const*>(this)->complex();
+  SOPHUS_FUNC ComplexType const &complex() const {
+    return static_cast<Derived const *>(this)->complex();
   }
 
   /// Returns rotation matrix.
@@ -322,19 +309,17 @@ class RxSO2Base {
 
   /// Setter of rotation angle, leaves scale as is.
   ///
-  SOPHUS_FUNC void setAngle(Scalar const& theta) { setSO2(SO2<Scalar>(theta)); }
+  SOPHUS_FUNC void setAngle(Scalar const &theta) { setSO2(SO2<Scalar>(theta)); }
 
   /// Setter of complex using rotation matrix ``R``, leaves scale as is.
   ///
   /// Precondition: ``R`` must be orthogonal with determinant of one.
   ///
-  SOPHUS_FUNC void setRotationMatrix(Transformation const& R) {
-    setSO2(SO2<Scalar>(R));
-  }
+  SOPHUS_FUNC void setRotationMatrix(Transformation const &R) { setSO2(SO2<Scalar>(R)); }
 
   /// Sets scale and leaves rotation as is.
   ///
-  SOPHUS_FUNC void setScale(Scalar const& scale) {
+  SOPHUS_FUNC void setScale(Scalar const &scale) {
     using std::sqrt;
     complex_nonconst().normalize();
     complex_nonconst() *= scale;
@@ -345,15 +330,14 @@ class RxSO2Base {
   /// Precondition: The 2x2 matrix must be "scaled orthogonal"
   ///               and have a positive determinant.
   ///
-  SOPHUS_FUNC void setScaledRotationMatrix(Transformation const& sR) {
-    SOPHUS_ENSURE(isScaledOrthogonalAndPositive(sR),
-                  "sR must be scaled orthogonal:\n %", sR);
+  SOPHUS_FUNC void setScaledRotationMatrix(Transformation const &sR) {
+    SOPHUS_ENSURE(isScaledOrthogonalAndPositive(sR), "sR must be scaled orthogonal:\n %", sR);
     complex_nonconst() = sR.col(0);
   }
 
   /// Setter of SO(2) rotations, leaves scale as is.
   ///
-  SOPHUS_FUNC void setSO2(SO2<Scalar> const& so2) {
+  SOPHUS_FUNC void setSO2(SO2<Scalar> const &so2) {
     using std::sqrt;
     Scalar saved_scale = scale();
     complex_nonconst() = so2.unit_complex();
@@ -365,8 +349,8 @@ class RxSO2Base {
  private:
   /// Mutator of complex is private to ensure class invariant.
   ///
-  SOPHUS_FUNC ComplexType& complex_nonconst() {
-    return static_cast<Derived*>(this)->complex_nonconst();
+  SOPHUS_FUNC ComplexType &complex_nonconst() {
+    return static_cast<Derived *>(this)->complex_nonconst();
   }
 };
 
@@ -397,66 +381,60 @@ class RxSO2 : public RxSO2Base<RxSO2<Scalar_, Options>> {
 
   /// Copy constructor
   ///
-  SOPHUS_FUNC RxSO2(RxSO2 const& other) = default;
+  SOPHUS_FUNC RxSO2(RxSO2 const &other) = default;
 
   /// Copy-like constructor from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC RxSO2(RxSO2Base<OtherDerived> const& other)
-      : complex_(other.complex()) {}
+  SOPHUS_FUNC RxSO2(RxSO2Base<OtherDerived> const &other) : complex_(other.complex()) {}
 
   /// Constructor from scaled rotation matrix
   ///
   /// Precondition: rotation matrix need to be scaled orthogonal with
   /// determinant of ``s^2``.
   ///
-  SOPHUS_FUNC explicit RxSO2(Transformation const& sR) {
-    this->setScaledRotationMatrix(sR);
-  }
+  SOPHUS_FUNC explicit RxSO2(Transformation const &sR) { this->setScaledRotationMatrix(sR); }
 
   /// Constructor from scale factor and rotation matrix ``R``.
   ///
   /// Precondition: Rotation matrix ``R`` must to be orthogonal with determinant
   ///               of 1 and ``scale`` must to be close to zero.
   ///
-  SOPHUS_FUNC RxSO2(Scalar const& scale, Transformation const& R)
+  SOPHUS_FUNC RxSO2(Scalar const &scale, Transformation const &R)
       : RxSO2((scale * SO2<Scalar>(R).unit_complex()).eval()) {}
 
   /// Constructor from scale factor and SO2
   ///
   /// Precondition: ``scale`` must be close to zero.
   ///
-  SOPHUS_FUNC RxSO2(Scalar const& scale, SO2<Scalar> const& so2)
+  SOPHUS_FUNC RxSO2(Scalar const &scale, SO2<Scalar> const &so2)
       : RxSO2((scale * so2.unit_complex()).eval()) {}
 
   /// Constructor from complex number.
   ///
   /// Precondition: complex number must not be close to zero.
   ///
-  SOPHUS_FUNC explicit RxSO2(Vector2<Scalar> const& z) : complex_(z) {
-    SOPHUS_ENSURE(complex_.squaredNorm() >= Constants<Scalar>::epsilon() *
-                                                Constants<Scalar>::epsilon(),
-                  "Scale factor must be greater-equal epsilon: % vs %",
-                  complex_.squaredNorm(),
-                  Constants<Scalar>::epsilon() * Constants<Scalar>::epsilon());
+  SOPHUS_FUNC explicit RxSO2(Vector2<Scalar> const &z) : complex_(z) {
+    SOPHUS_ENSURE(
+        complex_.squaredNorm() >= Constants<Scalar>::epsilon() * Constants<Scalar>::epsilon(),
+        "Scale factor must be greater-equal epsilon: % vs %", complex_.squaredNorm(),
+        Constants<Scalar>::epsilon() * Constants<Scalar>::epsilon());
   }
 
   /// Constructor from complex number.
   ///
   /// Precondition: complex number must not be close to zero.
   ///
-  SOPHUS_FUNC explicit RxSO2(Scalar const& real, Scalar const& imag)
+  SOPHUS_FUNC explicit RxSO2(Scalar const &real, Scalar const &imag)
       : RxSO2(Vector2<Scalar>(real, imag)) {}
 
   /// Accessor of complex.
   ///
-  SOPHUS_FUNC ComplexMember const& complex() const { return complex_; }
+  SOPHUS_FUNC ComplexMember const &complex() const { return complex_; }
 
   /// Returns derivative of exp(x).matrix() wrt. ``x_i at x=0``.
   ///
-  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) {
-    return generator(i);
-  }
+  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) { return generator(i); }
   /// Group exponential
   ///
   /// This functions takes in an element of tangent space (= rotation angle
@@ -467,7 +445,7 @@ class RxSO2 : public RxSO2Base<RxSO2<Scalar_, Options>> {
   /// with ``expmat(.)`` being the matrix exponential and ``hat(.)`` being the
   /// hat()-operator of RSO2.
   ///
-  SOPHUS_FUNC static RxSO2<Scalar> exp(Tangent const& a) {
+  SOPHUS_FUNC static RxSO2<Scalar> exp(Tangent const &a) {
     using std::exp;
 
     Scalar const theta = a[0];
@@ -514,7 +492,7 @@ class RxSO2 : public RxSO2Base<RxSO2<Scalar_, Options>> {
   ///
   /// The corresponding inverse is the vee()-operator, see below.
   ///
-  SOPHUS_FUNC static Transformation hat(Tangent const& a) {
+  SOPHUS_FUNC static Transformation hat(Tangent const &a) {
     Transformation A;
     // clang-format off
     A << a(1), -a(0),
@@ -532,7 +510,7 @@ class RxSO2 : public RxSO2Base<RxSO2<Scalar_, Options>> {
   /// with ``[A,B] := AB-BA`` being the matrix commutator, ``hat(.)`` the
   /// hat()-operator and ``vee(.)`` the vee()-operator of RxSO2.
   ///
-  SOPHUS_FUNC static Tangent lieBracket(Tangent const&, Tangent const&) {
+  SOPHUS_FUNC static Tangent lieBracket(Tangent const &, Tangent const &) {
     Vector2<Scalar> res;
     res.setZero();
     return res;
@@ -544,11 +522,10 @@ class RxSO2 : public RxSO2Base<RxSO2<Scalar_, Options>> {
   /// hence the scale is in [0.5, 2)].
   ///
   template <class UniformRandomBitGenerator>
-  static RxSO2 sampleUniform(UniformRandomBitGenerator& generator) {
+  static RxSO2 sampleUniform(UniformRandomBitGenerator &generator) {
     std::uniform_real_distribution<Scalar> uniform(Scalar(-1), Scalar(1));
     using std::exp2;
-    return RxSO2(exp2(uniform(generator)),
-                 SO2<Scalar>::sampleUniform(generator));
+    return RxSO2(exp2(uniform(generator)), SO2<Scalar>::sampleUniform(generator));
   }
 
   /// vee-operator
@@ -563,13 +540,13 @@ class RxSO2 : public RxSO2Base<RxSO2<Scalar_, Options>> {
   ///                |  d -x |
   ///                |  x  d |
   ///
-  SOPHUS_FUNC static Tangent vee(Transformation const& Omega) {
+  SOPHUS_FUNC static Tangent vee(Transformation const &Omega) {
     using std::abs;
     return Tangent(Omega(1, 0), Omega(0, 0));
   }
 
  protected:
-  SOPHUS_FUNC ComplexMember& complex_nonconst() { return complex_; }
+  SOPHUS_FUNC ComplexMember &complex_nonconst() { return complex_; }
 
   ComplexMember complex_;
 };
@@ -602,19 +579,15 @@ class Map<Sophus::RxSO2<Scalar_>, Options>
   using Base::operator*=;
   using Base::operator*;
 
-  SOPHUS_FUNC Map(Scalar* coeffs) : complex_(coeffs) {}
+  SOPHUS_FUNC Map(Scalar *coeffs) : complex_(coeffs) {}
 
   /// Accessor of complex.
   ///
   SOPHUS_FUNC
-  Map<Sophus::Vector2<Scalar>, Options> const& complex() const {
-    return complex_;
-  }
+  Map<Sophus::Vector2<Scalar>, Options> const &complex() const { return complex_; }
 
  protected:
-  SOPHUS_FUNC Map<Sophus::Vector2<Scalar>, Options>& complex_nonconst() {
-    return complex_;
-  }
+  SOPHUS_FUNC Map<Sophus::Vector2<Scalar>, Options> &complex_nonconst() { return complex_; }
 
   Map<Sophus::Vector2<Scalar>, Options> complex_;
 };
@@ -639,14 +612,12 @@ class Map<Sophus::RxSO2<Scalar_> const, Options>
   using Base::operator*;
 
   SOPHUS_FUNC
-  Map(Scalar const* coeffs) : complex_(coeffs) {}
+  Map(Scalar const *coeffs) : complex_(coeffs) {}
 
   /// Accessor of complex.
   ///
   SOPHUS_FUNC
-  Map<Sophus::Vector2<Scalar> const, Options> const& complex() const {
-    return complex_;
-  }
+  Map<Sophus::Vector2<Scalar> const, Options> const &complex() const { return complex_; }
 
  protected:
   Map<Sophus::Vector2<Scalar> const, Options> const complex_;

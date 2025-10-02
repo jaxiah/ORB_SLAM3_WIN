@@ -24,8 +24,7 @@ struct traits<Sophus::SE3<Scalar_, Options>> {
 };
 
 template <class Scalar_, int Options>
-struct traits<Map<Sophus::SE3<Scalar_>, Options>>
-    : traits<Sophus::SE3<Scalar_, Options>> {
+struct traits<Map<Sophus::SE3<Scalar_>, Options>> : traits<Sophus::SE3<Scalar_, Options>> {
   using Scalar = Scalar_;
   using TranslationType = Map<Sophus::Vector3<Scalar>, Options>;
   using SO3Type = Map<Sophus::SO3<Scalar>, Options>;
@@ -58,8 +57,7 @@ template <class Derived>
 class SE3Base {
  public:
   using Scalar = typename Eigen::internal::traits<Derived>::Scalar;
-  using TranslationType =
-      typename Eigen::internal::traits<Derived>::TranslationType;
+  using TranslationType = typename Eigen::internal::traits<Derived>::TranslationType;
   using SO3Type = typename Eigen::internal::traits<Derived>::SO3Type;
   using QuaternionType = typename SO3Type::QuaternionType;
   /// Degrees of freedom of manifold, number of dimensions in tangent space
@@ -82,8 +80,8 @@ class SE3Base {
   /// types, as well as other compatible scalar types such as Ceres::Jet and
   /// double scalars with SE3 operations.
   template <typename OtherDerived>
-  using ReturnScalar = typename Eigen::ScalarBinaryOpTraits<
-      Scalar, typename OtherDerived::Scalar>::ReturnType;
+  using ReturnScalar =
+      typename Eigen::ScalarBinaryOpTraits<Scalar, typename OtherDerived::Scalar>::ReturnType;
 
   template <typename OtherDerived>
   using SE3Product = SE3<ReturnScalar<OtherDerived>>;
@@ -132,8 +130,7 @@ class SE3Base {
 
   /// Returns derivative of  this * exp(x)  wrt x at x=0.
   ///
-  SOPHUS_FUNC Matrix<Scalar, num_parameters, DoF> Dx_this_mul_exp_x_at_0()
-      const {
+  SOPHUS_FUNC Matrix<Scalar, num_parameters, DoF> Dx_this_mul_exp_x_at_0() const {
     Matrix<Scalar, num_parameters, DoF> J;
     Eigen::Quaternion<Scalar> const q = unit_quaternion();
     Scalar const c0 = Scalar(0.5) * q.w();
@@ -233,13 +230,11 @@ class SE3Base {
     auto omega_and_theta = so3().logAndTheta();
     Scalar theta = omega_and_theta.theta;
     upsilon_omega.template tail<3>() = omega_and_theta.tangent;
-    Matrix3<Scalar> const Omega =
-        SO3<Scalar>::hat(upsilon_omega.template tail<3>());
+    Matrix3<Scalar> const Omega = SO3<Scalar>::hat(upsilon_omega.template tail<3>());
 
     if (abs(theta) < Constants<Scalar>::epsilon()) {
-      Matrix3<Scalar> const V_inv = Matrix3<Scalar>::Identity() -
-                                    Scalar(0.5) * Omega +
-                                    Scalar(1. / 12.) * (Omega * Omega);
+      Matrix3<Scalar> const V_inv =
+          Matrix3<Scalar>::Identity() - Scalar(0.5) * Omega + Scalar(1. / 12.) * (Omega * Omega);
 
       upsilon_omega.template head<3>() = V_inv * translation();
     } else {
@@ -247,9 +242,8 @@ class SE3Base {
 
       Matrix3<Scalar> const V_inv =
           (Matrix3<Scalar>::Identity() - Scalar(0.5) * Omega +
-           (Scalar(1) -
-            theta * cos(half_theta) / (Scalar(2) * sin(half_theta))) /
-               (theta * theta) * (Omega * Omega));
+           (Scalar(1) - theta * cos(half_theta) / (Scalar(2) * sin(half_theta))) / (theta * theta) *
+               (Omega * Omega));
       upsilon_omega.template head<3>() = V_inv * translation();
     }
     return upsilon_omega;
@@ -275,8 +269,7 @@ class SE3Base {
   SOPHUS_FUNC Transformation matrix() const {
     Transformation homogenious_matrix;
     homogenious_matrix.template topLeftCorner<3, 4>() = matrix3x4();
-    homogenious_matrix.row(3) =
-        Matrix<Scalar, 1, 4>(Scalar(0), Scalar(0), Scalar(0), Scalar(1));
+    homogenious_matrix.row(3) = Matrix<Scalar, 1, 4>(Scalar(0), Scalar(0), Scalar(0), Scalar(1));
     return homogenious_matrix;
   }
 
@@ -292,7 +285,7 @@ class SE3Base {
   /// Assignment-like operator from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC SE3Base<Derived>& operator=(SE3Base<OtherDerived> const& other) {
+  SOPHUS_FUNC SE3Base<Derived> &operator=(SE3Base<OtherDerived> const &other) {
     so3() = other.so3();
     translation() = other.translation();
     return *this;
@@ -301,10 +294,9 @@ class SE3Base {
   /// Group multiplication, which is rotation concatenation.
   ///
   template <typename OtherDerived>
-  SOPHUS_FUNC SE3Product<OtherDerived> operator*(
-      SE3Base<OtherDerived> const& other) const {
-    return SE3Product<OtherDerived>(
-        so3() * other.so3(), translation() + so3() * other.translation());
+  SOPHUS_FUNC SE3Product<OtherDerived> operator*(SE3Base<OtherDerived> const &other) const {
+    return SE3Product<OtherDerived>(so3() * other.so3(),
+                                    translation() + so3() * other.translation());
   }
 
   /// Group action on 3-points.
@@ -316,22 +308,18 @@ class SE3Base {
   ///   ``p_bar = bar_R_foo * p_foo + t_bar``.
   ///
   template <typename PointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<PointDerived, 3>::value>::type>
-  SOPHUS_FUNC PointProduct<PointDerived> operator*(
-      Eigen::MatrixBase<PointDerived> const& p) const {
+            typename = typename std::enable_if<IsFixedSizeVector<PointDerived, 3>::value>::type>
+  SOPHUS_FUNC PointProduct<PointDerived> operator*(Eigen::MatrixBase<PointDerived> const &p) const {
     return so3() * p + translation();
   }
 
   /// Group action on homogeneous 3-points. See above for more details.
   ///
   template <typename HPointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<HPointDerived, 4>::value>::type>
+            typename = typename std::enable_if<IsFixedSizeVector<HPointDerived, 4>::value>::type>
   SOPHUS_FUNC HomogeneousPointProduct<HPointDerived> operator*(
-      Eigen::MatrixBase<HPointDerived> const& p) const {
-    const PointProduct<HPointDerived> tp =
-        so3() * p.template head<3>() + p(3) * translation();
+      Eigen::MatrixBase<HPointDerived> const &p) const {
+    const PointProduct<HPointDerived> tp = so3() * p.template head<3>() + p(3) * translation();
     return HomogeneousPointProduct<HPointDerived>(tp(0), tp(1), tp(2), p(3));
   }
 
@@ -343,7 +331,7 @@ class SE3Base {
   /// Origin is transformed using SE(3) action
   /// Direction is transformed using rotation part
   ///
-  SOPHUS_FUNC Line operator*(Line const& l) const {
+  SOPHUS_FUNC Line operator*(Line const &l) const {
     return Line((*this) * l.origin(), so3() * l.direction());
   }
 
@@ -353,8 +341,8 @@ class SE3Base {
   template <typename OtherDerived,
             typename = typename std::enable_if<
                 std::is_same<Scalar, ReturnScalar<OtherDerived>>::value>::type>
-  SOPHUS_FUNC SE3Base<Derived>& operator*=(SE3Base<OtherDerived> const& other) {
-    *static_cast<Derived*>(this) = *this * other;
+  SOPHUS_FUNC SE3Base<Derived> &operator*=(SE3Base<OtherDerived> const &other) {
+    *static_cast<Derived *>(this) = *this * other;
     return *this;
   }
 
@@ -364,19 +352,17 @@ class SE3Base {
 
   /// Mutator of SO3 group.
   ///
-  SOPHUS_FUNC SO3Type& so3() { return static_cast<Derived*>(this)->so3(); }
+  SOPHUS_FUNC SO3Type &so3() { return static_cast<Derived *>(this)->so3(); }
 
   /// Accessor of SO3 group.
   ///
-  SOPHUS_FUNC SO3Type const& so3() const {
-    return static_cast<const Derived*>(this)->so3();
-  }
+  SOPHUS_FUNC SO3Type const &so3() const { return static_cast<const Derived *>(this)->so3(); }
 
   /// Takes in quaternion, and normalizes it.
   ///
   /// Precondition: The quaternion must not be close to zero.
   ///
-  SOPHUS_FUNC void setQuaternion(Eigen::Quaternion<Scalar> const& quat) {
+  SOPHUS_FUNC void setQuaternion(Eigen::Quaternion<Scalar> const &quat) {
     so3().setQuaternion(quat);
   }
 
@@ -384,10 +370,9 @@ class SE3Base {
   ///
   /// Precondition: ``R`` must be orthogonal and ``det(R)=1``.
   ///
-  SOPHUS_FUNC void setRotationMatrix(Matrix3<Scalar> const& R) {
+  SOPHUS_FUNC void setRotationMatrix(Matrix3<Scalar> const &R) {
     SOPHUS_ENSURE(isOrthogonal(R), "R is not orthogonal:\n %", R);
-    SOPHUS_ENSURE(R.determinant() > Scalar(0), "det(R) is not positive: %",
-                  R.determinant());
+    SOPHUS_ENSURE(R.determinant() > Scalar(0), "det(R) is not positive: %", R.determinant());
     so3().setQuaternion(Eigen::Quaternion<Scalar>(R));
   }
 
@@ -404,19 +389,17 @@ class SE3Base {
 
   /// Mutator of translation vector.
   ///
-  SOPHUS_FUNC TranslationType& translation() {
-    return static_cast<Derived*>(this)->translation();
-  }
+  SOPHUS_FUNC TranslationType &translation() { return static_cast<Derived *>(this)->translation(); }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC TranslationType const& translation() const {
-    return static_cast<Derived const*>(this)->translation();
+  SOPHUS_FUNC TranslationType const &translation() const {
+    return static_cast<Derived const *>(this)->translation();
   }
 
   /// Accessor of unit quaternion.
   ///
-  SOPHUS_FUNC QuaternionType const& unit_quaternion() const {
+  SOPHUS_FUNC QuaternionType const &unit_quaternion() const {
     return this->so3().unit_quaternion();
   }
 };
@@ -449,12 +432,12 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
 
   /// Copy constructor
   ///
-  SOPHUS_FUNC SE3(SE3 const& other) = default;
+  SOPHUS_FUNC SE3(SE3 const &other) = default;
 
   /// Copy-like constructor from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC SE3(SE3Base<OtherDerived> const& other)
+  SOPHUS_FUNC SE3(SE3Base<OtherDerived> const &other)
       : so3_(other.so3()), translation_(other.translation()) {
     static_assert(std::is_same<typename OtherDerived::Scalar, Scalar>::value,
                   "must be same Scalar type");
@@ -463,13 +446,11 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   /// Constructor from SO3 and translation vector
   ///
   template <class OtherDerived, class D>
-  SOPHUS_FUNC SE3(SO3Base<OtherDerived> const& so3,
-                  Eigen::MatrixBase<D> const& translation)
+  SOPHUS_FUNC SE3(SO3Base<OtherDerived> const &so3, Eigen::MatrixBase<D> const &translation)
       : so3_(so3), translation_(translation) {
     static_assert(std::is_same<typename OtherDerived::Scalar, Scalar>::value,
                   "must be same Scalar type");
-    static_assert(std::is_same<typename D::Scalar, Scalar>::value,
-                  "must be same Scalar type");
+    static_assert(std::is_same<typename D::Scalar, Scalar>::value, "must be same Scalar type");
   }
 
   /// Constructor from rotation matrix and translation vector
@@ -478,15 +459,14 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   ///               of 1.
   ///
   SOPHUS_FUNC
-  SE3(Matrix3<Scalar> const& rotation_matrix, Point const& translation)
+  SE3(Matrix3<Scalar> const &rotation_matrix, Point const &translation)
       : so3_(rotation_matrix), translation_(translation) {}
 
   /// Constructor from quaternion and translation vector.
   ///
   /// Precondition: ``quaternion`` must not be close to zero.
   ///
-  SOPHUS_FUNC SE3(Eigen::Quaternion<Scalar> const& quaternion,
-                  Point const& translation)
+  SOPHUS_FUNC SE3(Eigen::Quaternion<Scalar> const &quaternion, Point const &translation)
       : so3_(quaternion), translation_(translation) {}
 
   /// Constructor from 4x4 matrix
@@ -494,11 +474,9 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   /// Precondition: Rotation matrix needs to be orthogonal with determinant
   ///               of 1. The last row must be ``(0, 0, 0, 1)``.
   ///
-  SOPHUS_FUNC explicit SE3(Matrix4<Scalar> const& T)
-      : so3_(T.template topLeftCorner<3, 3>()),
-        translation_(T.template block<3, 1>(0, 3)) {
-    SOPHUS_ENSURE((T.row(3) - Matrix<Scalar, 1, 4>(Scalar(0), Scalar(0),
-                                                   Scalar(0), Scalar(1)))
+  SOPHUS_FUNC explicit SE3(Matrix4<Scalar> const &T)
+      : so3_(T.template topLeftCorner<3, 3>()), translation_(T.template block<3, 1>(0, 3)) {
+    SOPHUS_ENSURE((T.row(3) - Matrix<Scalar, 1, 4>(Scalar(0), Scalar(0), Scalar(0), Scalar(1)))
                           .squaredNorm() < Constants<Scalar>::epsilon(),
                   "Last row is not (0,0,0,1), but (%).", T.row(3));
   }
@@ -508,40 +486,38 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   /// write access, the user needs to take care of that the quaternion stays
   /// normalized.
   ///
-  SOPHUS_FUNC Scalar* data() {
+  SOPHUS_FUNC Scalar *data() {
     // so3_ and translation_ are laid out sequentially with no padding
     return so3_.data();
   }
 
   /// Const version of data() above.
   ///
-  SOPHUS_FUNC Scalar const* data() const {
+  SOPHUS_FUNC Scalar const *data() const {
     // so3_ and translation_ are laid out sequentially with no padding
     return so3_.data();
   }
 
   /// Mutator of SO3
   ///
-  SOPHUS_FUNC SO3Member& so3() { return so3_; }
+  SOPHUS_FUNC SO3Member &so3() { return so3_; }
 
   /// Accessor of SO3
   ///
-  SOPHUS_FUNC SO3Member const& so3() const { return so3_; }
+  SOPHUS_FUNC SO3Member const &so3() const { return so3_; }
 
   /// Mutator of translation vector
   ///
-  SOPHUS_FUNC TranslationMember& translation() { return translation_; }
+  SOPHUS_FUNC TranslationMember &translation() { return translation_; }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC TranslationMember const& translation() const {
-    return translation_;
-  }
+  SOPHUS_FUNC TranslationMember const &translation() const { return translation_; }
 
   /// Returns derivative of exp(x) wrt. x.
   ///
   SOPHUS_FUNC static Sophus::Matrix<Scalar, num_parameters, DoF> Dx_exp_x(
-      Tangent const& upsilon_omega) {
+      Tangent const &upsilon_omega) {
     using std::cos;
     using std::pow;
     using std::sin;
@@ -564,8 +540,8 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
       Scalar const uz = Scalar(0.5) * upsilon[2];
 
       /// clang-format off
-      J << o, o, o, h, o, o, o, o, o, o, h, o, o, o, o, o, o, h, o, o, o, o, o,
-          o, i, o, o, o, uz, -uy, o, i, o, -uz, o, ux, o, o, i, uy, -ux, o;
+      J << o, o, o, h, o, o, o, o, o, o, h, o, o, o, o, o, o, h, o, o, o, o, o, o, i, o, o, o, uz,
+          -uy, o, i, o, -uz, o, ux, o, o, i, uy, -ux, o;
       /// clang-format on
       return J;
     }
@@ -690,22 +666,20 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
     J(4, 0) = c26 * c29 + Scalar(1);
     J(4, 1) = -c33 + c35;
     J(4, 2) = c36 + c37;
-    J(4, 3) = upsilon[0] * (-c26 * c39 + c40 * c41) + upsilon[1] * (c53 + c57) +
-              upsilon[2] * (c48 + c51);
-    J(4, 4) = upsilon[0] * (-c26 * c59 + c40 * c60 + c58) +
-              upsilon[1] * (c68 + c71) + upsilon[2] * (c62 + c64 - c66 + c67);
-    J(4, 5) = upsilon[0] * (-c26 * c73 + c40 * c74 + c72) +
-              upsilon[1] * (c75 - c76 + c77 + c78) + upsilon[2] * (c79 + c80);
+    J(4, 3) =
+        upsilon[0] * (-c26 * c39 + c40 * c41) + upsilon[1] * (c53 + c57) + upsilon[2] * (c48 + c51);
+    J(4, 4) = upsilon[0] * (-c26 * c59 + c40 * c60 + c58) + upsilon[1] * (c68 + c71) +
+              upsilon[2] * (c62 + c64 - c66 + c67);
+    J(4, 5) = upsilon[0] * (-c26 * c73 + c40 * c74 + c72) + upsilon[1] * (c75 - c76 + c77 + c78) +
+              upsilon[2] * (c79 + c80);
     J(5, 0) = c33 + c35;
     J(5, 1) = c29 * c82 + Scalar(1);
     J(5, 2) = -c83 + c84;
-    J(5, 3) = upsilon[0] * (c53 + c91) +
-              upsilon[1] * (-c39 * c82 + c41 * c86 + c85) +
+    J(5, 3) = upsilon[0] * (c53 + c91) + upsilon[1] * (-c39 * c82 + c41 * c86 + c85) +
               upsilon[2] * (c75 - c87 + c88 + c90);
-    J(5, 4) = upsilon[0] * (c68 + c79) + upsilon[1] * (-c59 * c82 + c60 * c86) +
-              upsilon[2] * (c92 + c93);
-    J(5, 5) = upsilon[0] * (c62 + c76 - c77 + c78) +
-              upsilon[1] * (c72 - c73 * c82 + c74 * c86) +
+    J(5, 4) =
+        upsilon[0] * (c68 + c79) + upsilon[1] * (-c59 * c82 + c60 * c86) + upsilon[2] * (c92 + c93);
+    J(5, 5) = upsilon[0] * (c62 + c76 - c77 + c78) + upsilon[1] * (c72 - c73 * c82 + c74 * c86) +
               upsilon[2] * (c57 + c94);
     J(6, 0) = -c36 + c37;
     J(6, 1) = c83 + c84;
@@ -714,16 +688,15 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
               upsilon[2] * (-c39 * c95 + c41 * c96 + c85);
     J(6, 4) = upsilon[0] * (-c64 + c66 + c67 + c75) + upsilon[1] * (c48 + c92) +
               upsilon[2] * (c58 - c59 * c95 + c60 * c96);
-    J(6, 5) = upsilon[0] * (c71 + c80) + upsilon[1] * (c91 + c94) +
-              upsilon[2] * (-c73 * c95 + c74 * c96);
+    J(6, 5) =
+        upsilon[0] * (c71 + c80) + upsilon[1] * (c91 + c94) + upsilon[2] * (-c73 * c95 + c74 * c96);
 
     return J;
   }
 
   /// Returns derivative of exp(x) wrt. x_i at x=0.
   ///
-  SOPHUS_FUNC static Sophus::Matrix<Scalar, num_parameters, DoF>
-  Dx_exp_x_at_0() {
+  SOPHUS_FUNC static Sophus::Matrix<Scalar, num_parameters, DoF> Dx_exp_x_at_0() {
     Sophus::Matrix<Scalar, num_parameters, DoF> J;
     Scalar const o(0);
     Scalar const h(0.5);
@@ -742,9 +715,7 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
 
   /// Returns derivative of exp(x).matrix() wrt. ``x_i at x=0``.
   ///
-  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) {
-    return generator(i);
-  }
+  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) { return generator(i); }
 
   /// Group exponential
   ///
@@ -758,7 +729,7 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   /// ``expmat(.)`` being the matrix exponential and ``hat(.)`` the hat-operator
   /// of SE(3), see below.
   ///
-  SOPHUS_FUNC static SE3<Scalar> exp(Tangent const& a) {
+  SOPHUS_FUNC static SE3<Scalar> exp(Tangent const &a) {
     using std::cos;
     using std::sin;
     Vector3<Scalar> const omega = a.template tail<3>();
@@ -774,8 +745,7 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
       /// Note: That is an accurate expansion!
     } else {
       Scalar theta_sq = theta * theta;
-      V = (Matrix3<Scalar>::Identity() +
-           (Scalar(1) - cos(theta)) / (theta_sq)*Omega +
+      V = (Matrix3<Scalar>::Identity() + (Scalar(1) - cos(theta)) / (theta_sq)*Omega +
            (theta - sin(theta)) / (theta_sq * theta) * Omega_sq);
     }
     return SE3<Scalar>(so3, V * a.template head<3>());
@@ -784,10 +754,9 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   /// Returns closest SE3 given arbirary 4x4 matrix.
   ///
   template <class S = Scalar>
-  SOPHUS_FUNC static enable_if_t<std::is_floating_point<S>::value, SE3>
-  fitToSE3(Matrix4<Scalar> const& T) {
-    return SE3(SO3<Scalar>::fitToSO3(T.template block<3, 3>(0, 0)),
-               T.template block<3, 1>(0, 3));
+  SOPHUS_FUNC static enable_if_t<std::is_floating_point<S>::value, SE3> fitToSE3(
+      Matrix4<Scalar> const &T) {
+    return SE3(SO3<Scalar>::fitToSO3(T.template block<3, 3>(0, 0)), T.template block<3, 1>(0, 3));
   }
 
   /// Returns the ith infinitesimal generators of SE(3).
@@ -849,11 +818,10 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   ///
   /// The corresponding inverse is the vee()-operator, see below.
   ///
-  SOPHUS_FUNC static Transformation hat(Tangent const& a) {
+  SOPHUS_FUNC static Transformation hat(Tangent const &a) {
     Transformation Omega;
     Omega.setZero();
-    Omega.template topLeftCorner<3, 3>() =
-        SO3<Scalar>::hat(a.template tail<3>());
+    Omega.template topLeftCorner<3, 3>() = SO3<Scalar>::hat(a.template tail<3>());
     Omega.col(3).template head<3>() = a.template head<3>();
     return Omega;
   }
@@ -867,7 +835,7 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   /// with ``[A,B] := AB-BA`` being the matrix commutator, ``hat(.)`` the
   /// hat()-operator and ``vee(.)`` the vee()-operator of SE(3).
   ///
-  SOPHUS_FUNC static Tangent lieBracket(Tangent const& a, Tangent const& b) {
+  SOPHUS_FUNC static Tangent lieBracket(Tangent const &a, Tangent const &b) {
     Vector3<Scalar> const upsilon1 = a.template head<3>();
     Vector3<Scalar> const upsilon2 = b.template head<3>();
     Vector3<Scalar> const omega1 = a.template tail<3>();
@@ -882,19 +850,19 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
 
   /// Construct x-axis rotation.
   ///
-  static SOPHUS_FUNC SE3 rotX(Scalar const& x) {
+  static SOPHUS_FUNC SE3 rotX(Scalar const &x) {
     return SE3(SO3<Scalar>::rotX(x), Sophus::Vector3<Scalar>::Zero());
   }
 
   /// Construct y-axis rotation.
   ///
-  static SOPHUS_FUNC SE3 rotY(Scalar const& y) {
+  static SOPHUS_FUNC SE3 rotY(Scalar const &y) {
     return SE3(SO3<Scalar>::rotY(y), Sophus::Vector3<Scalar>::Zero());
   }
 
   /// Construct z-axis rotation.
   ///
-  static SOPHUS_FUNC SE3 rotZ(Scalar const& z) {
+  static SOPHUS_FUNC SE3 rotZ(Scalar const &z) {
     return SE3(SO3<Scalar>::rotZ(z), Sophus::Vector3<Scalar>::Zero());
   }
 
@@ -903,41 +871,32 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   /// Translations are drawn component-wise from the range [-1, 1].
   ///
   template <class UniformRandomBitGenerator>
-  static SE3 sampleUniform(UniformRandomBitGenerator& generator) {
+  static SE3 sampleUniform(UniformRandomBitGenerator &generator) {
     std::uniform_real_distribution<Scalar> uniform(Scalar(-1), Scalar(1));
     return SE3(SO3<Scalar>::sampleUniform(generator),
-               Vector3<Scalar>(uniform(generator), uniform(generator),
-                               uniform(generator)));
+               Vector3<Scalar>(uniform(generator), uniform(generator), uniform(generator)));
   }
 
   /// Construct a translation only SE3 instance.
   ///
   template <class T0, class T1, class T2>
-  static SOPHUS_FUNC SE3 trans(T0 const& x, T1 const& y, T2 const& z) {
+  static SOPHUS_FUNC SE3 trans(T0 const &x, T1 const &y, T2 const &z) {
     return SE3(SO3<Scalar>(), Vector3<Scalar>(x, y, z));
   }
 
-  static SOPHUS_FUNC SE3 trans(Vector3<Scalar> const& xyz) {
-    return SE3(SO3<Scalar>(), xyz);
-  }
+  static SOPHUS_FUNC SE3 trans(Vector3<Scalar> const &xyz) { return SE3(SO3<Scalar>(), xyz); }
 
   /// Construct x-axis translation.
   ///
-  static SOPHUS_FUNC SE3 transX(Scalar const& x) {
-    return SE3::trans(x, Scalar(0), Scalar(0));
-  }
+  static SOPHUS_FUNC SE3 transX(Scalar const &x) { return SE3::trans(x, Scalar(0), Scalar(0)); }
 
   /// Construct y-axis translation.
   ///
-  static SOPHUS_FUNC SE3 transY(Scalar const& y) {
-    return SE3::trans(Scalar(0), y, Scalar(0));
-  }
+  static SOPHUS_FUNC SE3 transY(Scalar const &y) { return SE3::trans(Scalar(0), y, Scalar(0)); }
 
   /// Construct z-axis translation.
   ///
-  static SOPHUS_FUNC SE3 transZ(Scalar const& z) {
-    return SE3::trans(Scalar(0), Scalar(0), z);
-  }
+  static SOPHUS_FUNC SE3 transZ(Scalar const &z) { return SE3::trans(Scalar(0), Scalar(0), z); }
 
   /// vee-operator
   ///
@@ -953,11 +912,10 @@ class SE3 : public SE3Base<SE3<Scalar_, Options>> {
   ///                | -e  d  0  c
   ///                |  0  0  0  0 | .
   ///
-  SOPHUS_FUNC static Tangent vee(Transformation const& Omega) {
+  SOPHUS_FUNC static Tangent vee(Transformation const &Omega) {
     Tangent upsilon_omega;
     upsilon_omega.template head<3>() = Omega.col(3).template head<3>();
-    upsilon_omega.template tail<3>() =
-        SO3<Scalar>::vee(Omega.template topLeftCorner<3, 3>());
+    upsilon_omega.template tail<3>() = SO3<Scalar>::vee(Omega.template topLeftCorner<3, 3>());
     return upsilon_omega;
   }
 
@@ -970,13 +928,12 @@ template <class Scalar, int Options>
 SE3<Scalar, Options>::SE3() : translation_(TranslationMember::Zero()) {
   static_assert(std::is_standard_layout<SE3>::value,
                 "Assume standard layout for the use of offsetof check below.");
-  static_assert(
-      offsetof(SE3, so3_) + sizeof(Scalar) * SO3<Scalar>::num_parameters ==
-          offsetof(SE3, translation_),
-      "This class assumes packed storage and hence will only work "
-      "correctly depending on the compiler (options) - in "
-      "particular when using [this->data(), this-data() + "
-      "num_parameters] to access the raw data in a contiguous fashion.");
+  static_assert(offsetof(SE3, so3_) + sizeof(Scalar) * SO3<Scalar>::num_parameters ==
+                    offsetof(SE3, translation_),
+                "This class assumes packed storage and hence will only work "
+                "correctly depending on the compiler (options) - in "
+                "particular when using [this->data(), this-data() + "
+                "num_parameters] to access the raw data in a contiguous fashion.");
 }
 }  // namespace Sophus
 
@@ -1001,29 +958,24 @@ class Map<Sophus::SE3<Scalar_>, Options>
   using Base::operator*=;
   using Base::operator*;
 
-  SOPHUS_FUNC Map(Scalar* coeffs)
-      : so3_(coeffs),
-        translation_(coeffs + Sophus::SO3<Scalar>::num_parameters) {}
+  SOPHUS_FUNC Map(Scalar *coeffs)
+      : so3_(coeffs), translation_(coeffs + Sophus::SO3<Scalar>::num_parameters) {}
 
   /// Mutator of SO3
   ///
-  SOPHUS_FUNC Map<Sophus::SO3<Scalar>, Options>& so3() { return so3_; }
+  SOPHUS_FUNC Map<Sophus::SO3<Scalar>, Options> &so3() { return so3_; }
 
   /// Accessor of SO3
   ///
-  SOPHUS_FUNC Map<Sophus::SO3<Scalar>, Options> const& so3() const {
-    return so3_;
-  }
+  SOPHUS_FUNC Map<Sophus::SO3<Scalar>, Options> const &so3() const { return so3_; }
 
   /// Mutator of translation vector
   ///
-  SOPHUS_FUNC Map<Sophus::Vector3<Scalar, Options>>& translation() {
-    return translation_;
-  }
+  SOPHUS_FUNC Map<Sophus::Vector3<Scalar, Options>> &translation() { return translation_; }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC Map<Sophus::Vector3<Scalar, Options>> const& translation() const {
+  SOPHUS_FUNC Map<Sophus::Vector3<Scalar, Options>> const &translation() const {
     return translation_;
   }
 
@@ -1050,20 +1002,16 @@ class Map<Sophus::SE3<Scalar_> const, Options>
   using Base::operator*=;
   using Base::operator*;
 
-  SOPHUS_FUNC Map(Scalar const* coeffs)
-      : so3_(coeffs),
-        translation_(coeffs + Sophus::SO3<Scalar>::num_parameters) {}
+  SOPHUS_FUNC Map(Scalar const *coeffs)
+      : so3_(coeffs), translation_(coeffs + Sophus::SO3<Scalar>::num_parameters) {}
 
   /// Accessor of SO3
   ///
-  SOPHUS_FUNC Map<Sophus::SO3<Scalar> const, Options> const& so3() const {
-    return so3_;
-  }
+  SOPHUS_FUNC Map<Sophus::SO3<Scalar> const, Options> const &so3() const { return so3_; }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC Map<Sophus::Vector3<Scalar> const, Options> const& translation()
-      const {
+  SOPHUS_FUNC Map<Sophus::Vector3<Scalar> const, Options> const &translation() const {
     return translation_;
   }
 

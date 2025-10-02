@@ -25,8 +25,7 @@ struct traits<Sophus::Sim3<Scalar_, Options>> {
 };
 
 template <class Scalar_, int Options>
-struct traits<Map<Sophus::Sim3<Scalar_>, Options>>
-    : traits<Sophus::Sim3<Scalar_, Options>> {
+struct traits<Map<Sophus::Sim3<Scalar_>, Options>> : traits<Sophus::Sim3<Scalar_, Options>> {
   using Scalar = Scalar_;
   using TranslationType = Map<Sophus::Vector3<Scalar>, Options>;
   using RxSO3Type = Map<Sophus::RxSO3<Scalar>, Options>;
@@ -59,8 +58,7 @@ template <class Derived>
 class Sim3Base {
  public:
   using Scalar = typename Eigen::internal::traits<Derived>::Scalar;
-  using TranslationType =
-      typename Eigen::internal::traits<Derived>::TranslationType;
+  using TranslationType = typename Eigen::internal::traits<Derived>::TranslationType;
   using RxSO3Type = typename Eigen::internal::traits<Derived>::RxSO3Type;
   using QuaternionType = typename RxSO3Type::QuaternionType;
 
@@ -84,8 +82,8 @@ class Sim3Base {
   /// types, as well as other compatible scalar types such as Ceres::Jet and
   /// double scalars with Sim3 operations.
   template <typename OtherDerived>
-  using ReturnScalar = typename Eigen::ScalarBinaryOpTraits<
-      Scalar, typename OtherDerived::Scalar>::ReturnType;
+  using ReturnScalar =
+      typename Eigen::ScalarBinaryOpTraits<Scalar, typename OtherDerived::Scalar>::ReturnType;
 
   template <typename OtherDerived>
   using Sim3Product = Sim3<ReturnScalar<OtherDerived>>;
@@ -150,12 +148,11 @@ class Sim3Base {
     // (Sec. 6., pp. 8)
     Tangent res;
     auto omega_sigma_and_theta = rxso3().logAndTheta();
-    Vector3<Scalar> const omega =
-        omega_sigma_and_theta.tangent.template head<3>();
+    Vector3<Scalar> const omega = omega_sigma_and_theta.tangent.template head<3>();
     Scalar sigma = omega_sigma_and_theta.tangent[3];
     Matrix3<Scalar> const Omega = SO3<Scalar>::hat(omega);
-    Matrix3<Scalar> const W_inv = details::calcWInv<Scalar, 3>(
-        Omega, omega_sigma_and_theta.theta, sigma, scale());
+    Matrix3<Scalar> const W_inv =
+        details::calcWInv<Scalar, 3>(Omega, omega_sigma_and_theta.theta, sigma, scale());
 
     res.segment(0, 3) = W_inv * translation();
     res.segment(3, 3) = omega;
@@ -176,8 +173,7 @@ class Sim3Base {
   SOPHUS_FUNC Transformation matrix() const {
     Transformation homogenious_matrix;
     homogenious_matrix.template topLeftCorner<3, 4>() = matrix3x4();
-    homogenious_matrix.row(3) =
-        Matrix<Scalar, 4, 1>(Scalar(0), Scalar(0), Scalar(0), Scalar(1));
+    homogenious_matrix.row(3) = Matrix<Scalar, 4, 1>(Scalar(0), Scalar(0), Scalar(0), Scalar(1));
     return homogenious_matrix;
   }
 
@@ -193,8 +189,7 @@ class Sim3Base {
   /// Assignment-like operator from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC Sim3Base<Derived>& operator=(
-      Sim3Base<OtherDerived> const& other) {
+  SOPHUS_FUNC Sim3Base<Derived> &operator=(Sim3Base<OtherDerived> const &other) {
     rxso3() = other.rxso3();
     translation() = other.translation();
     return *this;
@@ -206,10 +201,9 @@ class Sim3Base {
   /// details.
   ///
   template <typename OtherDerived>
-  SOPHUS_FUNC Sim3Product<OtherDerived> operator*(
-      Sim3Base<OtherDerived> const& other) const {
-    return Sim3Product<OtherDerived>(
-        rxso3() * other.rxso3(), translation() + rxso3() * other.translation());
+  SOPHUS_FUNC Sim3Product<OtherDerived> operator*(Sim3Base<OtherDerived> const &other) const {
+    return Sim3Product<OtherDerived>(rxso3() * other.rxso3(),
+                                     translation() + rxso3() * other.translation());
   }
 
   /// Group action on 3-points.
@@ -221,22 +215,18 @@ class Sim3Base {
   ///   ``p_bar = bar_sR_foo * p_foo + t_bar``.
   ///
   template <typename PointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<PointDerived, 3>::value>::type>
-  SOPHUS_FUNC PointProduct<PointDerived> operator*(
-      Eigen::MatrixBase<PointDerived> const& p) const {
+            typename = typename std::enable_if<IsFixedSizeVector<PointDerived, 3>::value>::type>
+  SOPHUS_FUNC PointProduct<PointDerived> operator*(Eigen::MatrixBase<PointDerived> const &p) const {
     return rxso3() * p + translation();
   }
 
   /// Group action on homogeneous 3-points. See above for more details.
   ///
   template <typename HPointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<HPointDerived, 4>::value>::type>
+            typename = typename std::enable_if<IsFixedSizeVector<HPointDerived, 4>::value>::type>
   SOPHUS_FUNC HomogeneousPointProduct<HPointDerived> operator*(
-      Eigen::MatrixBase<HPointDerived> const& p) const {
-    const PointProduct<HPointDerived> tp =
-        rxso3() * p.template head<3>() + p(3) * translation();
+      Eigen::MatrixBase<HPointDerived> const &p) const {
+    const PointProduct<HPointDerived> tp = rxso3() * p.template head<3>() + p(3) * translation();
     return HomogeneousPointProduct<HPointDerived>(tp(0), tp(1), tp(2), p(3));
   }
 
@@ -248,7 +238,7 @@ class Sim3Base {
   /// Origin ``o`` is rotated, scaled and translated
   /// Direction ``d`` is rotated
   ///
-  SOPHUS_FUNC Line operator*(Line const& l) const {
+  SOPHUS_FUNC Line operator*(Line const &l) const {
     Line rotatedLine = rxso3() * l;
     return Line(rotatedLine.origin() + translation(), rotatedLine.direction());
   }
@@ -259,9 +249,8 @@ class Sim3Base {
   template <typename OtherDerived,
             typename = typename std::enable_if<
                 std::is_same<Scalar, ReturnScalar<OtherDerived>>::value>::type>
-  SOPHUS_FUNC Sim3Base<Derived>& operator*=(
-      Sim3Base<OtherDerived> const& other) {
-    *static_cast<Derived*>(this) = *this * other;
+  SOPHUS_FUNC Sim3Base<Derived> &operator*=(Sim3Base<OtherDerived> const &other) {
+    *static_cast<Derived *>(this) = *this * other;
     return *this;
   }
 
@@ -280,33 +269,25 @@ class Sim3Base {
   ///
   /// Precondition: ``quat`` must not be close to zero.
   ///
-  SOPHUS_FUNC void setQuaternion(Eigen::Quaternion<Scalar> const& quat) {
+  SOPHUS_FUNC void setQuaternion(Eigen::Quaternion<Scalar> const &quat) {
     rxso3().setQuaternion(quat);
   }
 
   /// Accessor of quaternion.
   ///
-  SOPHUS_FUNC QuaternionType const& quaternion() const {
-    return rxso3().quaternion();
-  }
+  SOPHUS_FUNC QuaternionType const &quaternion() const { return rxso3().quaternion(); }
 
   /// Returns Rotation matrix
   ///
-  SOPHUS_FUNC Matrix3<Scalar> rotationMatrix() const {
-    return rxso3().rotationMatrix();
-  }
+  SOPHUS_FUNC Matrix3<Scalar> rotationMatrix() const { return rxso3().rotationMatrix(); }
 
   /// Mutator of SO3 group.
   ///
-  SOPHUS_FUNC RxSO3Type& rxso3() {
-    return static_cast<Derived*>(this)->rxso3();
-  }
+  SOPHUS_FUNC RxSO3Type &rxso3() { return static_cast<Derived *>(this)->rxso3(); }
 
   /// Accessor of SO3 group.
   ///
-  SOPHUS_FUNC RxSO3Type const& rxso3() const {
-    return static_cast<Derived const*>(this)->rxso3();
-  }
+  SOPHUS_FUNC RxSO3Type const &rxso3() const { return static_cast<Derived const *>(this)->rxso3(); }
 
   /// Returns scale.
   ///
@@ -314,36 +295,32 @@ class Sim3Base {
 
   /// Setter of quaternion using rotation matrix ``R``, leaves scale as is.
   ///
-  SOPHUS_FUNC void setRotationMatrix(Matrix3<Scalar>& R) {
-    rxso3().setRotationMatrix(R);
-  }
+  SOPHUS_FUNC void setRotationMatrix(Matrix3<Scalar> &R) { rxso3().setRotationMatrix(R); }
 
   /// Sets scale and leaves rotation as is.
   ///
   /// Note: This function as a significant computational cost, since it has to
   /// call the square root twice.
   ///
-  SOPHUS_FUNC void setScale(Scalar const& scale) { rxso3().setScale(scale); }
+  SOPHUS_FUNC void setScale(Scalar const &scale) { rxso3().setScale(scale); }
 
   /// Setter of quaternion using scaled rotation matrix ``sR``.
   ///
   /// Precondition: The 3x3 matrix must be "scaled orthogonal"
   ///               and have a positive determinant.
   ///
-  SOPHUS_FUNC void setScaledRotationMatrix(Matrix3<Scalar> const& sR) {
+  SOPHUS_FUNC void setScaledRotationMatrix(Matrix3<Scalar> const &sR) {
     rxso3().setScaledRotationMatrix(sR);
   }
 
   /// Mutator of translation vector
   ///
-  SOPHUS_FUNC TranslationType& translation() {
-    return static_cast<Derived*>(this)->translation();
-  }
+  SOPHUS_FUNC TranslationType &translation() { return static_cast<Derived *>(this)->translation(); }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC TranslationType const& translation() const {
-    return static_cast<Derived const*>(this)->translation();
+  SOPHUS_FUNC TranslationType const &translation() const {
+    return static_cast<Derived const *>(this)->translation();
   }
 };
 
@@ -371,12 +348,12 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
 
   /// Copy constructor
   ///
-  SOPHUS_FUNC Sim3(Sim3 const& other) = default;
+  SOPHUS_FUNC Sim3(Sim3 const &other) = default;
 
   /// Copy-like constructor from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC Sim3(Sim3Base<OtherDerived> const& other)
+  SOPHUS_FUNC Sim3(Sim3Base<OtherDerived> const &other)
       : rxso3_(other.rxso3()), translation_(other.translation()) {
     static_assert(std::is_same<typename OtherDerived::Scalar, Scalar>::value,
                   "must be same Scalar type");
@@ -385,13 +362,11 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
   /// Constructor from RxSO3 and translation vector
   ///
   template <class OtherDerived, class D>
-  SOPHUS_FUNC Sim3(RxSO3Base<OtherDerived> const& rxso3,
-                   Eigen::MatrixBase<D> const& translation)
+  SOPHUS_FUNC Sim3(RxSO3Base<OtherDerived> const &rxso3, Eigen::MatrixBase<D> const &translation)
       : rxso3_(rxso3), translation_(translation) {
     static_assert(std::is_same<typename OtherDerived::Scalar, Scalar>::value,
                   "must be same Scalar type");
-    static_assert(std::is_same<typename D::Scalar, Scalar>::value,
-                  "must be same Scalar type");
+    static_assert(std::is_same<typename D::Scalar, Scalar>::value, "must be same Scalar type");
   }
 
   /// Constructor from quaternion and translation vector.
@@ -399,13 +374,11 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
   /// Precondition: quaternion must not be close to zero.
   ///
   template <class D1, class D2>
-  SOPHUS_FUNC Sim3(Eigen::QuaternionBase<D1> const& quaternion,
-                   Eigen::MatrixBase<D2> const& translation)
+  SOPHUS_FUNC Sim3(Eigen::QuaternionBase<D1> const &quaternion,
+                   Eigen::MatrixBase<D2> const &translation)
       : rxso3_(quaternion), translation_(translation) {
-    static_assert(std::is_same<typename D1::Scalar, Scalar>::value,
-                  "must be same Scalar type");
-    static_assert(std::is_same<typename D2::Scalar, Scalar>::value,
-                  "must be same Scalar type");
+    static_assert(std::is_same<typename D1::Scalar, Scalar>::value, "must be same Scalar type");
+    static_assert(std::is_same<typename D2::Scalar, Scalar>::value, "must be same Scalar type");
   }
 
   /// Constructor from 4x4 matrix
@@ -413,50 +386,45 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
   /// Precondition: Top-left 3x3 matrix needs to be "scaled-orthogonal" with
   ///               positive determinant. The last row must be ``(0, 0, 0, 1)``.
   ///
-  SOPHUS_FUNC explicit Sim3(Matrix<Scalar, 4, 4> const& T)
-      : rxso3_(T.template topLeftCorner<3, 3>()),
-        translation_(T.template block<3, 1>(0, 3)) {}
+  SOPHUS_FUNC explicit Sim3(Matrix<Scalar, 4, 4> const &T)
+      : rxso3_(T.template topLeftCorner<3, 3>()), translation_(T.template block<3, 1>(0, 3)) {}
 
   /// This provides unsafe read/write access to internal data. Sim(3) is
   /// represented by an Eigen::Quaternion (four parameters) and a 3-vector. When
   /// using direct write access, the user needs to take care of that the
   /// quaternion is not set close to zero.
   ///
-  SOPHUS_FUNC Scalar* data() {
+  SOPHUS_FUNC Scalar *data() {
     // rxso3_ and translation_ are laid out sequentially with no padding
     return rxso3_.data();
   }
 
   /// Const version of data() above.
   ///
-  SOPHUS_FUNC Scalar const* data() const {
+  SOPHUS_FUNC Scalar const *data() const {
     // rxso3_ and translation_ are laid out sequentially with no padding
     return rxso3_.data();
   }
 
   /// Accessor of RxSO3
   ///
-  SOPHUS_FUNC RxSo3Member& rxso3() { return rxso3_; }
+  SOPHUS_FUNC RxSo3Member &rxso3() { return rxso3_; }
 
   /// Mutator of RxSO3
   ///
-  SOPHUS_FUNC RxSo3Member const& rxso3() const { return rxso3_; }
+  SOPHUS_FUNC RxSo3Member const &rxso3() const { return rxso3_; }
 
   /// Mutator of translation vector
   ///
-  SOPHUS_FUNC TranslationMember& translation() { return translation_; }
+  SOPHUS_FUNC TranslationMember &translation() { return translation_; }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC TranslationMember const& translation() const {
-    return translation_;
-  }
+  SOPHUS_FUNC TranslationMember const &translation() const { return translation_; }
 
   /// Returns derivative of exp(x).matrix() wrt. ``x_i at x=0``.
   ///
-  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) {
-    return generator(i);
-  }
+  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) { return generator(i); }
 
   /// Group exponential
   ///
@@ -471,7 +439,7 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
   /// ``expmat(.)`` being the matrix exponential and ``hat(.)`` the hat-operator
   /// of Sim(3), see below.
   ///
-  SOPHUS_FUNC static Sim3<Scalar> exp(Tangent const& a) {
+  SOPHUS_FUNC static Sim3<Scalar> exp(Tangent const &a) {
     // For the derivation of the exponential map of Sim(3) see
     // H. Strasdat, "Local Accuracy and Global Consistency for Efficient Visual
     // SLAM", PhD thesis, 2012.
@@ -480,8 +448,7 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
     Vector3<Scalar> const omega = a.segment(3, 3);
     Scalar const sigma = a[6];
     Scalar theta;
-    RxSO3<Scalar> rxso3 =
-        RxSO3<Scalar>::expAndTheta(a.template tail<4>(), &theta);
+    RxSO3<Scalar> rxso3 = RxSO3<Scalar>::expAndTheta(a.template tail<4>(), &theta);
     Matrix3<Scalar> const Omega = SO3<Scalar>::hat(omega);
 
     Matrix3<Scalar> const W = details::calcW<Scalar, 3>(Omega, theta, sigma);
@@ -552,10 +519,9 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
   ///
   /// The corresponding inverse is the vee()-operator, see below.
   ///
-  SOPHUS_FUNC static Transformation hat(Tangent const& a) {
+  SOPHUS_FUNC static Transformation hat(Tangent const &a) {
     Transformation Omega;
-    Omega.template topLeftCorner<3, 3>() =
-        RxSO3<Scalar>::hat(a.template tail<4>());
+    Omega.template topLeftCorner<3, 3>() = RxSO3<Scalar>::hat(a.template tail<4>());
     Omega.col(3).template head<3>() = a.template head<3>();
     Omega.row(3).setZero();
     return Omega;
@@ -570,7 +536,7 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
   /// with ``[A,B] := AB-BA`` being the matrix commutator, ``hat(.)`` the
   /// hat()-operator and ``vee(.)`` the vee()-operator of Sim(3).
   ///
-  SOPHUS_FUNC static Tangent lieBracket(Tangent const& a, Tangent const& b) {
+  SOPHUS_FUNC static Tangent lieBracket(Tangent const &a, Tangent const &b) {
     Vector3<Scalar> const upsilon1 = a.template head<3>();
     Vector3<Scalar> const upsilon2 = b.template head<3>();
     Vector3<Scalar> const omega1 = a.template segment<3>(3);
@@ -580,8 +546,8 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
 
     Tangent res;
     res.template head<3>() = SO3<Scalar>::hat(omega1) * upsilon2 +
-                             SO3<Scalar>::hat(upsilon1) * omega2 +
-                             sigma1 * upsilon2 - sigma2 * upsilon1;
+                             SO3<Scalar>::hat(upsilon1) * omega2 + sigma1 * upsilon2 -
+                             sigma2 * upsilon1;
     res.template segment<3>(3) = omega1.cross(omega2);
     res[6] = Scalar(0);
 
@@ -595,11 +561,10 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
   /// hence the scale is in [0.5, 2].
   ///
   template <class UniformRandomBitGenerator>
-  static Sim3 sampleUniform(UniformRandomBitGenerator& generator) {
+  static Sim3 sampleUniform(UniformRandomBitGenerator &generator) {
     std::uniform_real_distribution<Scalar> uniform(Scalar(-1), Scalar(1));
     return Sim3(RxSO3<Scalar>::sampleUniform(generator),
-                Vector3<Scalar>(uniform(generator), uniform(generator),
-                                uniform(generator)));
+                Vector3<Scalar>(uniform(generator), uniform(generator), uniform(generator)));
   }
 
   /// vee-operator
@@ -616,7 +581,7 @@ class Sim3 : public Sim3Base<Sim3<Scalar_, Options>> {
   ///                | -e  d  g  c |
   ///                |  0  0  0  0 |
   ///
-  SOPHUS_FUNC static Tangent vee(Transformation const& Omega) {
+  SOPHUS_FUNC static Tangent vee(Transformation const &Omega) {
     Tangent upsilon_omega_sigma;
     upsilon_omega_sigma.template head<3>() = Omega.col(3).template head<3>();
     upsilon_omega_sigma.template tail<4>() =
@@ -633,13 +598,12 @@ template <class Scalar, int Options>
 Sim3<Scalar, Options>::Sim3() : translation_(TranslationMember::Zero()) {
   static_assert(std::is_standard_layout<Sim3>::value,
                 "Assume standard layout for the use of offsetof check below.");
-  static_assert(
-      offsetof(Sim3, rxso3_) + sizeof(Scalar) * RxSO3<Scalar>::num_parameters ==
-          offsetof(Sim3, translation_),
-      "This class assumes packed storage and hence will only work "
-      "correctly depending on the compiler (options) - in "
-      "particular when using [this->data(), this-data() + "
-      "num_parameters] to access the raw data in a contiguous fashion.");
+  static_assert(offsetof(Sim3, rxso3_) + sizeof(Scalar) * RxSO3<Scalar>::num_parameters ==
+                    offsetof(Sim3, translation_),
+                "This class assumes packed storage and hence will only work "
+                "correctly depending on the compiler (options) - in "
+                "particular when using [this->data(), this-data() + "
+                "num_parameters] to access the raw data in a contiguous fashion.");
 }
 
 }  // namespace Sophus
@@ -665,28 +629,23 @@ class Map<Sophus::Sim3<Scalar_>, Options>
   using Base::operator*=;
   using Base::operator*;
 
-  SOPHUS_FUNC Map(Scalar* coeffs)
-      : rxso3_(coeffs),
-        translation_(coeffs + Sophus::RxSO3<Scalar>::num_parameters) {}
+  SOPHUS_FUNC Map(Scalar *coeffs)
+      : rxso3_(coeffs), translation_(coeffs + Sophus::RxSO3<Scalar>::num_parameters) {}
 
   /// Mutator of RxSO3
   ///
-  SOPHUS_FUNC Map<Sophus::RxSO3<Scalar>, Options>& rxso3() { return rxso3_; }
+  SOPHUS_FUNC Map<Sophus::RxSO3<Scalar>, Options> &rxso3() { return rxso3_; }
 
   /// Accessor of RxSO3
   ///
-  SOPHUS_FUNC Map<Sophus::RxSO3<Scalar>, Options> const& rxso3() const {
-    return rxso3_;
-  }
+  SOPHUS_FUNC Map<Sophus::RxSO3<Scalar>, Options> const &rxso3() const { return rxso3_; }
 
   /// Mutator of translation vector
   ///
-  SOPHUS_FUNC Map<Sophus::Vector3<Scalar>, Options>& translation() {
-    return translation_;
-  }
+  SOPHUS_FUNC Map<Sophus::Vector3<Scalar>, Options> &translation() { return translation_; }
 
   /// Accessor of translation vector
-  SOPHUS_FUNC Map<Sophus::Vector3<Scalar>, Options> const& translation() const {
+  SOPHUS_FUNC Map<Sophus::Vector3<Scalar>, Options> const &translation() const {
     return translation_;
   }
 
@@ -714,20 +673,16 @@ class Map<Sophus::Sim3<Scalar_> const, Options>
   using Base::operator*=;
   using Base::operator*;
 
-  SOPHUS_FUNC Map(Scalar const* coeffs)
-      : rxso3_(coeffs),
-        translation_(coeffs + Sophus::RxSO3<Scalar>::num_parameters) {}
+  SOPHUS_FUNC Map(Scalar const *coeffs)
+      : rxso3_(coeffs), translation_(coeffs + Sophus::RxSO3<Scalar>::num_parameters) {}
 
   /// Accessor of RxSO3
   ///
-  SOPHUS_FUNC Map<Sophus::RxSO3<Scalar> const, Options> const& rxso3() const {
-    return rxso3_;
-  }
+  SOPHUS_FUNC Map<Sophus::RxSO3<Scalar> const, Options> const &rxso3() const { return rxso3_; }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC Map<Sophus::Vector3<Scalar> const, Options> const& translation()
-      const {
+  SOPHUS_FUNC Map<Sophus::Vector3<Scalar> const, Options> const &translation() const {
     return translation_;
   }
 

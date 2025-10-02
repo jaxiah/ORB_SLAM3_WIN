@@ -1,8 +1,7 @@
 #include <iostream>
-
+#include <sophus/sim2.hpp>
 #include <unsupported/Eigen/MatrixFunctions>
 
-#include <sophus/sim2.hpp>
 #include "tests.hpp"
 
 // Explicit instantiate all class templates so that all member methods
@@ -31,29 +30,20 @@ class Tests {
   Scalar const kPi = Constants<Scalar>::pi();
 
   Tests() {
+    sim2_vec_.push_back(Sim2Type(RxSO2Type::exp(Vector2Type(0.2, 1.)), Point(0, 0)));
+    sim2_vec_.push_back(Sim2Type(RxSO2Type::exp(Vector2Type(0.2, 1.1)), Point(10, 0)));
+    sim2_vec_.push_back(Sim2Type(RxSO2Type::exp(Vector2Type(0., 0.)), Point(0, 10)));
+    sim2_vec_.push_back(Sim2Type(RxSO2Type::exp(Vector2Type(0.00001, 0.)), Point(0, 0)));
     sim2_vec_.push_back(
-        Sim2Type(RxSO2Type::exp(Vector2Type(0.2, 1.)), Point(0, 0)));
-    sim2_vec_.push_back(
-        Sim2Type(RxSO2Type::exp(Vector2Type(0.2, 1.1)), Point(10, 0)));
-    sim2_vec_.push_back(
-        Sim2Type(RxSO2Type::exp(Vector2Type(0., 0.)), Point(0, 10)));
-    sim2_vec_.push_back(
-        Sim2Type(RxSO2Type::exp(Vector2Type(0.00001, 0.)), Point(0, 0)));
-    sim2_vec_.push_back(
-        Sim2Type(RxSO2Type::exp(Vector2Type(0.00001, 0.0000001)),
-                 Point(1, -1.00000001)));
-    sim2_vec_.push_back(
-        Sim2Type(RxSO2Type::exp(Vector2Type(0., 0.)), Point(0.01, 0)));
-    sim2_vec_.push_back(
-        Sim2Type(RxSO2Type::exp(Vector2Type(kPi, 0.9)), Point(4, 0)));
-    sim2_vec_.push_back(
-        Sim2Type(RxSO2Type::exp(Vector2Type(0.2, 0)), Point(0, 0)) *
-        Sim2Type(RxSO2Type::exp(Vector2Type(kPi, 0)), Point(0, 0)) *
-        Sim2Type(RxSO2Type::exp(Vector2Type(-0.2, 0)), Point(0, 0)));
-    sim2_vec_.push_back(
-        Sim2Type(RxSO2Type::exp(Vector2Type(0.3, 0)), Point(2, -7)) *
-        Sim2Type(RxSO2Type::exp(Vector2Type(kPi, 0)), Point(0, 0)) *
-        Sim2Type(RxSO2Type::exp(Vector2Type(-0.3, 0)), Point(0, 6)));
+        Sim2Type(RxSO2Type::exp(Vector2Type(0.00001, 0.0000001)), Point(1, -1.00000001)));
+    sim2_vec_.push_back(Sim2Type(RxSO2Type::exp(Vector2Type(0., 0.)), Point(0.01, 0)));
+    sim2_vec_.push_back(Sim2Type(RxSO2Type::exp(Vector2Type(kPi, 0.9)), Point(4, 0)));
+    sim2_vec_.push_back(Sim2Type(RxSO2Type::exp(Vector2Type(0.2, 0)), Point(0, 0)) *
+                        Sim2Type(RxSO2Type::exp(Vector2Type(kPi, 0)), Point(0, 0)) *
+                        Sim2Type(RxSO2Type::exp(Vector2Type(-0.2, 0)), Point(0, 0)));
+    sim2_vec_.push_back(Sim2Type(RxSO2Type::exp(Vector2Type(0.3, 0)), Point(2, -7)) *
+                        Sim2Type(RxSO2Type::exp(Vector2Type(kPi, 0)), Point(0, 0)) *
+                        Sim2Type(RxSO2Type::exp(Vector2Type(-0.3, 0)), Point(0, 6)));
     Tangent tmp;
     tmp << Scalar(0), Scalar(0), Scalar(0), Scalar(0);
     tangent_vec_.push_back(tmp);
@@ -90,15 +80,12 @@ class Tests {
     Eigen::Matrix<Scalar, 4, 1> raw;
     raw << Scalar(0), Scalar(1), Scalar(3), Scalar(2);
     Eigen::Map<Sim2Type const> map_of_const_sim2(raw.data());
-    SOPHUS_TEST_APPROX(passed, map_of_const_sim2.complex().eval(),
-                       raw.template head<2>().eval(),
+    SOPHUS_TEST_APPROX(passed, map_of_const_sim2.complex().eval(), raw.template head<2>().eval(),
                        Constants<Scalar>::epsilon());
     SOPHUS_TEST_APPROX(passed, map_of_const_sim2.translation().eval(),
-                       raw.template tail<2>().eval(),
-                       Constants<Scalar>::epsilon());
+                       raw.template tail<2>().eval(), Constants<Scalar>::epsilon());
     SOPHUS_TEST_EQUAL(passed, map_of_const_sim2.complex().data(), raw.data());
-    SOPHUS_TEST_EQUAL(passed, map_of_const_sim2.translation().data(),
-                      raw.data() + 2);
+    SOPHUS_TEST_EQUAL(passed, map_of_const_sim2.translation().data(), raw.data() + 2);
     Eigen::Map<Sim2Type const> const_shallow_copy = map_of_const_sim2;
     SOPHUS_TEST_EQUAL(passed, const_shallow_copy.complex().eval(),
                       map_of_const_sim2.complex().eval());
@@ -112,23 +99,18 @@ class Tests {
     z = raw2.template head<2>();
     map_of_sim2.setComplex(z);
     map_of_sim2.translation() = raw2.template tail<2>();
-    SOPHUS_TEST_APPROX(passed, map_of_sim2.complex().eval(),
-                       raw2.template head<2>().eval(),
+    SOPHUS_TEST_APPROX(passed, map_of_sim2.complex().eval(), raw2.template head<2>().eval(),
                        Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed, map_of_sim2.translation().eval(),
-                       raw2.template tail<2>().eval(),
+    SOPHUS_TEST_APPROX(passed, map_of_sim2.translation().eval(), raw2.template tail<2>().eval(),
                        Constants<Scalar>::epsilon());
     SOPHUS_TEST_EQUAL(passed, map_of_sim2.complex().data(), raw.data());
     SOPHUS_TEST_EQUAL(passed, map_of_sim2.translation().data(), raw.data() + 2);
     SOPHUS_TEST_NEQ(passed, map_of_sim2.complex().data(), z.data());
     Eigen::Map<Sim2Type> shallow_copy = map_of_sim2;
-    SOPHUS_TEST_EQUAL(passed, shallow_copy.complex().eval(),
-                      map_of_sim2.complex().eval());
-    SOPHUS_TEST_EQUAL(passed, shallow_copy.translation().eval(),
-                      map_of_sim2.translation().eval());
+    SOPHUS_TEST_EQUAL(passed, shallow_copy.complex().eval(), map_of_sim2.complex().eval());
+    SOPHUS_TEST_EQUAL(passed, shallow_copy.translation().eval(), map_of_sim2.translation().eval());
     Eigen::Map<Sim2Type> const const_map_of_sim3 = map_of_sim2;
-    SOPHUS_TEST_EQUAL(passed, const_map_of_sim3.complex().eval(),
-                      map_of_sim2.complex().eval());
+    SOPHUS_TEST_EQUAL(passed, const_map_of_sim3.complex().eval(), map_of_sim2.complex().eval());
     SOPHUS_TEST_EQUAL(passed, const_map_of_sim3.translation().eval(),
                       map_of_sim2.translation().eval());
 
@@ -147,8 +129,8 @@ class Tests {
     }
 
     Eigen::Matrix<Scalar, 4, 1> data1, data2;
-    data1 << Scalar(0), Scalar(2),  Scalar(1), Scalar(2);
-    data2 << Scalar(2), Scalar(0),  Scalar(2), Scalar(1);
+    data1 << Scalar(0), Scalar(2), Scalar(1), Scalar(2);
+    data2 << Scalar(2), Scalar(0), Scalar(2), Scalar(1);
 
     Eigen::Map<Sim2Type> map1(data1.data()), map2(data2.data());
 
@@ -162,8 +144,7 @@ class Tests {
     SOPHUS_TEST_EQUAL(passed, map1.matrix(), copy.matrix());
 
     // type -> map assignment
-    copy = Sim2Type(RxSO2Type::exp(Vector2Type(-1, 1)),
-                    Point(Scalar(10), Scalar(0)));
+    copy = Sim2Type(RxSO2Type::exp(Vector2Type(-1, 1)), Point(Scalar(10), Scalar(0)));
     map1 = copy;
     SOPHUS_TEST_EQUAL(passed, map1.matrix(), copy.matrix());
 
@@ -179,21 +160,19 @@ class Tests {
     Point translation = sim2.translation();
     RxSO2Type rxso2 = sim2.rxso2();
 
-    SOPHUS_TEST_APPROX(passed, Sim2Type(rxso2, translation).matrix(),
-                       sim2.matrix(), Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed, Sim2Type(rxso2.complex(), translation).matrix(),
-                       sim2.matrix(), Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, Sim2Type(rxso2, translation).matrix(), sim2.matrix(),
+                       Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, Sim2Type(rxso2.complex(), translation).matrix(), sim2.matrix(),
+                       Constants<Scalar>::epsilon());
     SOPHUS_TEST_APPROX(passed, Sim2Type(sim2.matrix()).matrix(), sim2.matrix(),
                        Constants<Scalar>::epsilon());
 
     Scalar scale(1.2);
     sim2.setScale(scale);
-    SOPHUS_TEST_APPROX(passed, scale, sim2.scale(),
-                       Constants<Scalar>::epsilon(), "setScale");
+    SOPHUS_TEST_APPROX(passed, scale, sim2.scale(), Constants<Scalar>::epsilon(), "setScale");
 
     sim2.setComplex(sim2_vec_[0].rxso2().complex());
-    SOPHUS_TEST_APPROX(passed, sim2_vec_[0].rxso2().complex(),
-                       sim2_vec_[0].rxso2().complex(),
+    SOPHUS_TEST_APPROX(passed, sim2_vec_[0].rxso2().complex(), sim2_vec_[0].rxso2().complex(),
                        Constants<Scalar>::epsilon(), "setComplex");
     return passed;
   }

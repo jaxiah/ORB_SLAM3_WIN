@@ -5,6 +5,7 @@
 #define SOPHUS_TYPES_HPP
 
 #include <type_traits>
+
 #include "common.hpp"
 
 namespace Sophus {
@@ -91,8 +92,7 @@ class MaxMetric {
 template <class Scalar, int M, int N>
 class MaxMetric<Matrix<Scalar, M, N>> {
  public:
-  static Scalar impl(Matrix<Scalar, M, N> const& p0,
-                     Matrix<Scalar, M, N> const& p1) {
+  static Scalar impl(Matrix<Scalar, M, N> const &p0, Matrix<Scalar, M, N> const &p1) {
     return (p0 - p1).template lpNorm<Eigen::Infinity>();
   }
 };
@@ -100,13 +100,13 @@ class MaxMetric<Matrix<Scalar, M, N>> {
 template <class Scalar>
 class SetToZero {
  public:
-  static void impl(Scalar& s) { s = Scalar(0); }
+  static void impl(Scalar &s) { s = Scalar(0); }
 };
 
 template <class Scalar, int M, int N>
 class SetToZero<Matrix<Scalar, M, N>> {
  public:
-  static void impl(Matrix<Scalar, M, N>& v) { v.setZero(); }
+  static void impl(Matrix<Scalar, M, N> &v) { v.setZero(); }
 };
 
 template <class T1, class Scalar>
@@ -115,7 +115,7 @@ class SetElementAt;
 template <class Scalar>
 class SetElementAt<Scalar, Scalar> {
  public:
-  static void impl(Scalar& s, Scalar value, int at) {
+  static void impl(Scalar &s, Scalar value, int at) {
     SOPHUS_ENSURE(at == 0, "is %", at);
     s = value;
   }
@@ -124,7 +124,7 @@ class SetElementAt<Scalar, Scalar> {
 template <class Scalar, int N>
 class SetElementAt<Vector<Scalar, N>, Scalar> {
  public:
-  static void impl(Vector<Scalar, N>& v, Scalar value, int at) {
+  static void impl(Vector<Scalar, N> &v, Scalar value, int at) {
     SOPHUS_ENSURE(at >= 0 && at < N, "is %", at);
     v[at] = value;
   }
@@ -133,27 +133,25 @@ class SetElementAt<Vector<Scalar, N>, Scalar> {
 template <class Scalar>
 class SquaredNorm {
  public:
-  static Scalar impl(Scalar const& s) { return s * s; }
+  static Scalar impl(Scalar const &s) { return s * s; }
 };
 
 template <class Scalar, int N>
 class SquaredNorm<Matrix<Scalar, N, 1>> {
  public:
-  static Scalar impl(Matrix<Scalar, N, 1> const& s) { return s.squaredNorm(); }
+  static Scalar impl(Matrix<Scalar, N, 1> const &s) { return s.squaredNorm(); }
 };
 
 template <class Scalar>
 class Transpose {
  public:
-  static Scalar impl(Scalar const& s) { return s; }
+  static Scalar impl(Scalar const &s) { return s; }
 };
 
 template <class Scalar, int M, int N>
 class Transpose<Matrix<Scalar, M, N>> {
  public:
-  static Matrix<Scalar, M, N> impl(Matrix<Scalar, M, N> const& s) {
-    return s.transpose();
-  }
+  static Matrix<Scalar, M, N> impl(Matrix<Scalar, M, N> const &s) { return s.transpose(); }
 };
 }  // namespace details
 
@@ -161,15 +159,14 @@ class Transpose<Matrix<Scalar, M, N>> {
 /// being matrices or a scalars.
 ///
 template <class T>
-auto maxMetric(T const& p0, T const& p1)
-    -> decltype(details::MaxMetric<T>::impl(p0, p1)) {
+auto maxMetric(T const &p0, T const &p1) -> decltype(details::MaxMetric<T>::impl(p0, p1)) {
   return details::MaxMetric<T>::impl(p0, p1);
 }
 
 /// Sets point ``p`` to zero, with ``p`` being a matrix or a scalar.
 ///
 template <class T>
-void setToZero(T& p) {
+void setToZero(T &p) {
   return details::SetToZero<T>::impl(p);
 }
 
@@ -177,14 +174,14 @@ void setToZero(T& p) {
 /// matrix or a scalar. If ``p`` is a scalar, ``i`` must be ``0``.
 ///
 template <class T, class Scalar>
-void setElementAt(T& p, Scalar value, int i) {
+void setElementAt(T &p, Scalar value, int i) {
   return details::SetElementAt<T, Scalar>::impl(p, value, i);
 }
 
 /// Returns the squared 2-norm of ``p``, with ``p`` being a vector or a scalar.
 ///
 template <class T>
-auto squaredNorm(T const& p) -> decltype(details::SquaredNorm<T>::impl(p)) {
+auto squaredNorm(T const &p) -> decltype(details::SquaredNorm<T>::impl(p)) {
   return details::SquaredNorm<T>::impl(p);
 }
 
@@ -192,7 +189,7 @@ auto squaredNorm(T const& p) -> decltype(details::SquaredNorm<T>::impl(p)) {
 /// scalar.
 ///
 template <class T>
-auto transpose(T const& p) -> decltype(details::Transpose<T>::impl(T())) {
+auto transpose(T const &p) -> decltype(details::Transpose<T>::impl(T())) {
   return details::Transpose<T>::impl(p);
 }
 
@@ -218,10 +215,10 @@ struct GetScalar<Matrix<Scalar_, M, N>> {
 
 /// If the Vector type is of fixed size, then IsFixedSizeVector::value will be
 /// true.
-template <typename Vector, int NumDimensions,
-          typename = typename std::enable_if<
-              Vector::RowsAtCompileTime == NumDimensions &&
-              Vector::ColsAtCompileTime == 1>::type>
+template <typename Vector,
+          int NumDimensions,
+          typename = typename std::enable_if<Vector::RowsAtCompileTime == NumDimensions &&
+                                             Vector::ColsAtCompileTime == 1>::type>
 struct IsFixedSizeVector : std::true_type {};
 
 /// Planes in 3d are hyperplanes.

@@ -1,4 +1,5 @@
 #include <ceres/ceres.h>
+
 #include <iostream>
 #include <sophus/se3.hpp>
 
@@ -19,9 +20,7 @@ namespace internal {
 template <class T, int N, typename NewType>
 struct cast_impl<ceres::Jet<T, N>, NewType> {
   EIGEN_DEVICE_FUNC
-  static inline NewType run(ceres::Jet<T, N> const& x) {
-    return static_cast<NewType>(x.a);
-  }
+  static inline NewType run(ceres::Jet<T, N> const &x) { return static_cast<NewType>(x.a); }
 };
 
 }  // namespace internal
@@ -32,7 +31,7 @@ struct TestSE3CostFunctor {
   TestSE3CostFunctor(Sophus::SE3d T_aw) : T_aw(T_aw) {}
 
   template <class T>
-  bool operator()(T const* const sT_wa, T* sResiduals) const {
+  bool operator()(T const *const sT_wa, T *sResiduals) const {
     Eigen::Map<Sophus::SE3<T> const> const T_wa(sT_wa);
     Eigen::Map<Eigen::Matrix<T, 6, 1> > residuals(sResiduals);
 
@@ -52,12 +51,10 @@ struct TestSE3CostFunctor {
 
 struct TestPointCostFunctor {
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-  TestPointCostFunctor(Sophus::SE3d T_aw, Eigen::Vector3d point_a)
-      : T_aw(T_aw), point_a(point_a) {}
+  TestPointCostFunctor(Sophus::SE3d T_aw, Eigen::Vector3d point_a) : T_aw(T_aw), point_a(point_a) {}
 
   template <class T>
-  bool operator()(T const* const sT_wa, T const* const spoint_b,
-                  T* sResiduals) const {
+  bool operator()(T const *const sT_wa, T const *const spoint_b, T *sResiduals) const {
     using Vector3T = Eigen::Matrix<T, 3, 1>;
     Eigen::Map<Sophus::SE3<T> const> const T_wa(sT_wa);
     Eigen::Map<Vector3T const> point_b(spoint_b);
@@ -81,9 +78,10 @@ struct TestPointCostFunctor {
   Eigen::Vector3d point_a;
 };
 
-bool test(Sophus::SE3d const& T_w_targ, Sophus::SE3d const& T_w_init,
-          Sophus::SE3d::Point const& point_a_init,
-          Sophus::SE3d::Point const& point_b) {
+bool test(Sophus::SE3d const &T_w_targ,
+          Sophus::SE3d const &T_w_init,
+          Sophus::SE3d::Point const &point_a_init,
+          Sophus::SE3d::Point const &point_b) {
   static constexpr int kNumPointParameters = 3;
 
   // Optimisation parameters.
@@ -99,15 +97,14 @@ bool test(Sophus::SE3d const& T_w_targ, Sophus::SE3d const& T_w_init,
 
   // Create and add cost functions. Derivatives will be evaluated via
   // automatic differentiation
-  ceres::CostFunction* cost_function1 =
+  ceres::CostFunction *cost_function1 =
       new ceres::AutoDiffCostFunction<TestSE3CostFunctor, Sophus::SE3d::DoF,
                                       Sophus::SE3d::num_parameters>(
           new TestSE3CostFunctor(T_w_targ.inverse()));
   problem.AddResidualBlock(cost_function1, NULL, T_wr.data());
-  ceres::CostFunction* cost_function2 =
+  ceres::CostFunction *cost_function2 =
       new ceres::AutoDiffCostFunction<TestPointCostFunctor, kNumPointParameters,
-                                      Sophus::SE3d::num_parameters,
-                                      kNumPointParameters>(
+                                      Sophus::SE3d::num_parameters, kNumPointParameters>(
           new TestPointCostFunctor(T_w_targ.inverse(), point_b));
   problem.AddResidualBlock(cost_function2, NULL, T_wr.data(), point_a.data());
 
@@ -129,39 +126,33 @@ bool test(Sophus::SE3d const& T_w_targ, Sophus::SE3d const& T_w_init,
 }
 
 template <typename Scalar>
-bool CreateSE3FromMatrix(const Eigen::Matrix<Scalar, 4, 4>& mat) {
+bool CreateSE3FromMatrix(const Eigen::Matrix<Scalar, 4, 4> &mat) {
   Sophus::SE3<Scalar> se3 = Sophus::SE3<Scalar>(mat);
   std::cout << se3.translation().x() << std::endl;
   return true;
 }
 
-int main(int, char**) {
+int main(int, char **) {
   using SE3Type = Sophus::SE3<double>;
   using SO3Type = Sophus::SO3<double>;
   using Point = SE3Type::Point;
   double const kPi = Sophus::Constants<double>::pi();
 
   std::vector<SE3Type> se3_vec;
-  se3_vec.push_back(
-      SE3Type(SO3Type::exp(Point(0.2, 0.5, 0.0)), Point(0, 0, 0)));
-  se3_vec.push_back(
-      SE3Type(SO3Type::exp(Point(0.2, 0.5, -1.0)), Point(10, 0, 0)));
+  se3_vec.push_back(SE3Type(SO3Type::exp(Point(0.2, 0.5, 0.0)), Point(0, 0, 0)));
+  se3_vec.push_back(SE3Type(SO3Type::exp(Point(0.2, 0.5, -1.0)), Point(10, 0, 0)));
   se3_vec.push_back(SE3Type(SO3Type::exp(Point(0., 0., 0.)), Point(0, 100, 5)));
+  se3_vec.push_back(SE3Type(SO3Type::exp(Point(0., 0., 0.00001)), Point(0, 0, 0)));
   se3_vec.push_back(
-      SE3Type(SO3Type::exp(Point(0., 0., 0.00001)), Point(0, 0, 0)));
-  se3_vec.push_back(SE3Type(SO3Type::exp(Point(0., 0., 0.00001)),
-                            Point(0, -0.00000001, 0.0000000001)));
-  se3_vec.push_back(
-      SE3Type(SO3Type::exp(Point(0., 0., 0.00001)), Point(0.01, 0, 0)));
+      SE3Type(SO3Type::exp(Point(0., 0., 0.00001)), Point(0, -0.00000001, 0.0000000001)));
+  se3_vec.push_back(SE3Type(SO3Type::exp(Point(0., 0., 0.00001)), Point(0.01, 0, 0)));
   se3_vec.push_back(SE3Type(SO3Type::exp(Point(kPi, 0, 0)), Point(4, -5, 0)));
-  se3_vec.push_back(
-      SE3Type(SO3Type::exp(Point(0.2, 0.5, 0.0)), Point(0, 0, 0)) *
-      SE3Type(SO3Type::exp(Point(kPi, 0, 0)), Point(0, 0, 0)) *
-      SE3Type(SO3Type::exp(Point(-0.2, -0.5, -0.0)), Point(0, 0, 0)));
-  se3_vec.push_back(
-      SE3Type(SO3Type::exp(Point(0.3, 0.5, 0.1)), Point(2, 0, -7)) *
-      SE3Type(SO3Type::exp(Point(kPi, 0, 0)), Point(0, 0, 0)) *
-      SE3Type(SO3Type::exp(Point(-0.3, -0.5, -0.1)), Point(0, 6, 0)));
+  se3_vec.push_back(SE3Type(SO3Type::exp(Point(0.2, 0.5, 0.0)), Point(0, 0, 0)) *
+                    SE3Type(SO3Type::exp(Point(kPi, 0, 0)), Point(0, 0, 0)) *
+                    SE3Type(SO3Type::exp(Point(-0.2, -0.5, -0.0)), Point(0, 0, 0)));
+  se3_vec.push_back(SE3Type(SO3Type::exp(Point(0.3, 0.5, 0.1)), Point(2, 0, -7)) *
+                    SE3Type(SO3Type::exp(Point(kPi, 0, 0)), Point(0, 0, 0)) *
+                    SE3Type(SO3Type::exp(Point(-0.3, -0.5, -0.1)), Point(0, 6, 0)));
 
   std::vector<Point> point_vec;
   point_vec.emplace_back(1.012, 2.73, -1.4);
@@ -176,8 +167,8 @@ int main(int, char**) {
 
   for (size_t i = 0; i < se3_vec.size(); ++i) {
     const int other_index = (i + 3) % se3_vec.size();
-    bool const passed = test(se3_vec[i], se3_vec[other_index], point_vec[i],
-                             point_vec[other_index]);
+    bool const passed =
+        test(se3_vec[i], se3_vec[other_index], point_vec[i], point_vec[other_index]);
     if (!passed) {
       std::cerr << "failed!" << std::endl << std::endl;
       exit(-1);

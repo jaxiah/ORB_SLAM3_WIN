@@ -19,8 +19,7 @@ class Curve {
   template <class Fn>
   static auto num_diff(Fn curve, Scalar t, Scalar h) -> decltype(curve(t)) {
     using ReturnType = decltype(curve(t));
-    static_assert(std::is_floating_point<Scalar>::value,
-                  "Scalar must be a floating point type.");
+    static_assert(std::is_floating_point<Scalar>::value, "Scalar must be a floating point type.");
     static_assert(IsFloatingPoint<ReturnType>::value,
                   "ReturnType must be either a floating point scalar, "
                   "vector or matrix.");
@@ -33,18 +32,16 @@ template <class Scalar, int N, int M>
 class VectorField {
  public:
   static Eigen::Matrix<Scalar, N, M> num_diff(
-      std::function<Sophus::Vector<Scalar, N>(Sophus::Vector<Scalar, M>)>
-          vector_field,
-      Sophus::Vector<Scalar, M> const& a, Scalar eps) {
-    static_assert(std::is_floating_point<Scalar>::value,
-                  "Scalar must be a floating point type.");
+      std::function<Sophus::Vector<Scalar, N>(Sophus::Vector<Scalar, M>)> vector_field,
+      Sophus::Vector<Scalar, M> const &a,
+      Scalar eps) {
+    static_assert(std::is_floating_point<Scalar>::value, "Scalar must be a floating point type.");
     Eigen::Matrix<Scalar, N, M> J;
     Sophus::Vector<Scalar, M> h;
     h.setZero();
     for (int i = 0; i < M; ++i) {
       h[i] = eps;
-      J.col(i) =
-          (vector_field(a + h) - vector_field(a - h)) / (Scalar(2) * eps);
+      J.col(i) = (vector_field(a + h) - vector_field(a - h)) / (Scalar(2) * eps);
       h[i] = Scalar(0);
     }
 
@@ -56,8 +53,7 @@ template <class Scalar, int N>
 class VectorField<Scalar, N, 1> {
  public:
   static Eigen::Matrix<Scalar, N, 1> num_diff(
-      std::function<Sophus::Vector<Scalar, N>(Scalar)> vector_field,
-      Scalar const& a, Scalar eps) {
+      std::function<Sophus::Vector<Scalar, N>(Scalar)> vector_field, Scalar const &a, Scalar eps) {
     return details::Curve<Scalar>::num_diff(std::move(vector_field), a, eps);
   }
 };
@@ -69,8 +65,7 @@ class VectorField<Scalar, N, 1> {
 /// returns either a Scalar, a vector or a matrix.
 ///
 template <class Scalar, class Fn>
-auto curveNumDiff(Fn curve, Scalar t,
-                  Scalar h = Constants<Scalar>::epsilonSqrt())
+auto curveNumDiff(Fn curve, Scalar t, Scalar h = Constants<Scalar>::epsilonSqrt())
     -> decltype(details::Curve<Scalar>::num_diff(std::move(curve), t, h)) {
   return details::Curve<Scalar>::num_diff(std::move(curve), t, h);
 }
@@ -81,11 +76,10 @@ auto curveNumDiff(Fn curve, Scalar t,
 /// space.
 ///
 template <class Scalar, int N, int M, class ScalarOrVector, class Fn>
-Eigen::Matrix<Scalar, N, M> vectorFieldNumDiff(
-    Fn vector_field, ScalarOrVector const& a,
-    Scalar eps = Constants<Scalar>::epsilonSqrt()) {
-  return details::VectorField<Scalar, N, M>::num_diff(std::move(vector_field),
-                                                      a, eps);
+Eigen::Matrix<Scalar, N, M> vectorFieldNumDiff(Fn vector_field,
+                                               ScalarOrVector const &a,
+                                               Scalar eps = Constants<Scalar>::epsilonSqrt()) {
+  return details::VectorField<Scalar, N, M>::num_diff(std::move(vector_field), a, eps);
 }
 
 }  // namespace Sophus

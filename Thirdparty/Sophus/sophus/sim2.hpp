@@ -25,8 +25,7 @@ struct traits<Sophus::Sim2<Scalar_, Options>> {
 };
 
 template <class Scalar_, int Options>
-struct traits<Map<Sophus::Sim2<Scalar_>, Options>>
-    : traits<Sophus::Sim2<Scalar_, Options>> {
+struct traits<Map<Sophus::Sim2<Scalar_>, Options>> : traits<Sophus::Sim2<Scalar_, Options>> {
   using Scalar = Scalar_;
   using TranslationType = Map<Sophus::Vector2<Scalar>, Options>;
   using RxSO2Type = Map<Sophus::RxSO2<Scalar>, Options>;
@@ -59,8 +58,7 @@ template <class Derived>
 class Sim2Base {
  public:
   using Scalar = typename Eigen::internal::traits<Derived>::Scalar;
-  using TranslationType =
-      typename Eigen::internal::traits<Derived>::TranslationType;
+  using TranslationType = typename Eigen::internal::traits<Derived>::TranslationType;
   using RxSO2Type = typename Eigen::internal::traits<Derived>::RxSO2Type;
 
   /// Degrees of freedom of manifold, number of dimensions in tangent space
@@ -83,8 +81,8 @@ class Sim2Base {
   /// types, as well as other compatible scalar types such as Ceres::Jet and
   /// double scalars with SIM2 operations.
   template <typename OtherDerived>
-  using ReturnScalar = typename Eigen::ScalarBinaryOpTraits<
-      Scalar, typename OtherDerived::Scalar>::ReturnType;
+  using ReturnScalar =
+      typename Eigen::ScalarBinaryOpTraits<Scalar, typename OtherDerived::Scalar>::ReturnType;
 
   template <typename OtherDerived>
   using Sim2Product = Sim2<ReturnScalar<OtherDerived>>;
@@ -152,8 +150,7 @@ class Sim2Base {
     Scalar const theta = theta_sigma[0];
     Scalar const sigma = theta_sigma[1];
     Matrix2<Scalar> const Omega = SO2<Scalar>::hat(theta);
-    Matrix2<Scalar> const W_inv =
-        details::calcWInv<Scalar, 2>(Omega, theta, sigma, scale());
+    Matrix2<Scalar> const W_inv = details::calcWInv<Scalar, 2>(Omega, theta, sigma, scale());
 
     res.segment(0, 2) = W_inv * translation();
     res[2] = theta;
@@ -174,8 +171,7 @@ class Sim2Base {
   SOPHUS_FUNC Transformation matrix() const {
     Transformation homogenious_matrix;
     homogenious_matrix.template topLeftCorner<2, 3>() = matrix2x3();
-    homogenious_matrix.row(2) =
-        Matrix<Scalar, 3, 1>(Scalar(0), Scalar(0), Scalar(1));
+    homogenious_matrix.row(2) = Matrix<Scalar, 3, 1>(Scalar(0), Scalar(0), Scalar(1));
     return homogenious_matrix;
   }
 
@@ -191,8 +187,7 @@ class Sim2Base {
   /// Assignment-like operator from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC Sim2Base<Derived>& operator=(
-      Sim2Base<OtherDerived> const& other) {
+  SOPHUS_FUNC Sim2Base<Derived> &operator=(Sim2Base<OtherDerived> const &other) {
     rxso2() = other.rxso2();
     translation() = other.translation();
     return *this;
@@ -204,10 +199,9 @@ class Sim2Base {
   /// details.
   ///
   template <typename OtherDerived>
-  SOPHUS_FUNC Sim2Product<OtherDerived> operator*(
-      Sim2Base<OtherDerived> const& other) const {
-    return Sim2Product<OtherDerived>(
-        rxso2() * other.rxso2(), translation() + rxso2() * other.translation());
+  SOPHUS_FUNC Sim2Product<OtherDerived> operator*(Sim2Base<OtherDerived> const &other) const {
+    return Sim2Product<OtherDerived>(rxso2() * other.rxso2(),
+                                     translation() + rxso2() * other.translation());
   }
 
   /// Group action on 2-points.
@@ -219,22 +213,18 @@ class Sim2Base {
   ///   ``p_bar = bar_sR_foo * p_foo + t_bar``.
   ///
   template <typename PointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<PointDerived, 2>::value>::type>
-  SOPHUS_FUNC PointProduct<PointDerived> operator*(
-      Eigen::MatrixBase<PointDerived> const& p) const {
+            typename = typename std::enable_if<IsFixedSizeVector<PointDerived, 2>::value>::type>
+  SOPHUS_FUNC PointProduct<PointDerived> operator*(Eigen::MatrixBase<PointDerived> const &p) const {
     return rxso2() * p + translation();
   }
 
   /// Group action on homogeneous 2-points. See above for more details.
   ///
   template <typename HPointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<HPointDerived, 3>::value>::type>
+            typename = typename std::enable_if<IsFixedSizeVector<HPointDerived, 3>::value>::type>
   SOPHUS_FUNC HomogeneousPointProduct<HPointDerived> operator*(
-      Eigen::MatrixBase<HPointDerived> const& p) const {
-    const PointProduct<HPointDerived> tp =
-        rxso2() * p.template head<2>() + p(2) * translation();
+      Eigen::MatrixBase<HPointDerived> const &p) const {
+    const PointProduct<HPointDerived> tp = rxso2() * p.template head<2>() + p(2) * translation();
     return HomogeneousPointProduct<HPointDerived>(tp(0), tp(1), p(2));
   }
 
@@ -246,7 +236,7 @@ class Sim2Base {
   /// Origin ``o`` is rotated, scaled and translated
   /// Direction ``d`` is rotated
   ///
-  SOPHUS_FUNC Line operator*(Line const& l) const {
+  SOPHUS_FUNC Line operator*(Line const &l) const {
     Line rotatedLine = rxso2() * l;
     return Line(rotatedLine.origin() + translation(), rotatedLine.direction());
   }
@@ -268,9 +258,8 @@ class Sim2Base {
   template <typename OtherDerived,
             typename = typename std::enable_if<
                 std::is_same<Scalar, ReturnScalar<OtherDerived>>::value>::type>
-  SOPHUS_FUNC Sim2Base<Derived>& operator*=(
-      Sim2Base<OtherDerived> const& other) {
-    *static_cast<Derived*>(this) = *this * other;
+  SOPHUS_FUNC Sim2Base<Derived> &operator*=(Sim2Base<OtherDerived> const &other) {
+    *static_cast<Derived *>(this) = *this * other;
     return *this;
   }
 
@@ -278,35 +267,26 @@ class Sim2Base {
   ///
   /// Precondition: ``z`` must not be close to zero.
   ///
-  SOPHUS_FUNC void setComplex(Vector2<Scalar> const& z) {
-    rxso2().setComplex(z);
-  }
+  SOPHUS_FUNC void setComplex(Vector2<Scalar> const &z) { rxso2().setComplex(z); }
 
   /// Accessor of complex number.
   ///
   SOPHUS_FUNC
-  typename Eigen::internal::traits<Derived>::RxSO2Type::ComplexType const&
-  complex() const {
+  typename Eigen::internal::traits<Derived>::RxSO2Type::ComplexType const &complex() const {
     return rxso2().complex();
   }
 
   /// Returns Rotation matrix
   ///
-  SOPHUS_FUNC Matrix2<Scalar> rotationMatrix() const {
-    return rxso2().rotationMatrix();
-  }
+  SOPHUS_FUNC Matrix2<Scalar> rotationMatrix() const { return rxso2().rotationMatrix(); }
 
   /// Mutator of SO2 group.
   ///
-  SOPHUS_FUNC RxSO2Type& rxso2() {
-    return static_cast<Derived*>(this)->rxso2();
-  }
+  SOPHUS_FUNC RxSO2Type &rxso2() { return static_cast<Derived *>(this)->rxso2(); }
 
   /// Accessor of SO2 group.
   ///
-  SOPHUS_FUNC RxSO2Type const& rxso2() const {
-    return static_cast<Derived const*>(this)->rxso2();
-  }
+  SOPHUS_FUNC RxSO2Type const &rxso2() const { return static_cast<Derived const *>(this)->rxso2(); }
 
   /// Returns scale.
   ///
@@ -314,36 +294,32 @@ class Sim2Base {
 
   /// Setter of complex number using rotation matrix ``R``, leaves scale as is.
   ///
-  SOPHUS_FUNC void setRotationMatrix(Matrix2<Scalar>& R) {
-    rxso2().setRotationMatrix(R);
-  }
+  SOPHUS_FUNC void setRotationMatrix(Matrix2<Scalar> &R) { rxso2().setRotationMatrix(R); }
 
   /// Sets scale and leaves rotation as is.
   ///
   /// Note: This function as a significant computational cost, since it has to
   /// call the square root twice.
   ///
-  SOPHUS_FUNC void setScale(Scalar const& scale) { rxso2().setScale(scale); }
+  SOPHUS_FUNC void setScale(Scalar const &scale) { rxso2().setScale(scale); }
 
   /// Setter of complexnumber using scaled rotation matrix ``sR``.
   ///
   /// Precondition: The 2x2 matrix must be "scaled orthogonal"
   ///               and have a positive determinant.
   ///
-  SOPHUS_FUNC void setScaledRotationMatrix(Matrix2<Scalar> const& sR) {
+  SOPHUS_FUNC void setScaledRotationMatrix(Matrix2<Scalar> const &sR) {
     rxso2().setScaledRotationMatrix(sR);
   }
 
   /// Mutator of translation vector
   ///
-  SOPHUS_FUNC TranslationType& translation() {
-    return static_cast<Derived*>(this)->translation();
-  }
+  SOPHUS_FUNC TranslationType &translation() { return static_cast<Derived *>(this)->translation(); }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC TranslationType const& translation() const {
-    return static_cast<Derived const*>(this)->translation();
+  SOPHUS_FUNC TranslationType const &translation() const {
+    return static_cast<Derived const *>(this)->translation();
   }
 };
 
@@ -371,12 +347,12 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
 
   /// Copy constructor
   ///
-  SOPHUS_FUNC Sim2(Sim2 const& other) = default;
+  SOPHUS_FUNC Sim2(Sim2 const &other) = default;
 
   /// Copy-like constructor from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC Sim2(Sim2Base<OtherDerived> const& other)
+  SOPHUS_FUNC Sim2(Sim2Base<OtherDerived> const &other)
       : rxso2_(other.rxso2()), translation_(other.translation()) {
     static_assert(std::is_same<typename OtherDerived::Scalar, Scalar>::value,
                   "must be same Scalar type");
@@ -385,13 +361,11 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
   /// Constructor from RxSO2 and translation vector
   ///
   template <class OtherDerived, class D>
-  SOPHUS_FUNC Sim2(RxSO2Base<OtherDerived> const& rxso2,
-                   Eigen::MatrixBase<D> const& translation)
+  SOPHUS_FUNC Sim2(RxSO2Base<OtherDerived> const &rxso2, Eigen::MatrixBase<D> const &translation)
       : rxso2_(rxso2), translation_(translation) {
     static_assert(std::is_same<typename OtherDerived::Scalar, Scalar>::value,
                   "must be same Scalar type");
-    static_assert(std::is_same<typename D::Scalar, Scalar>::value,
-                  "must be same Scalar type");
+    static_assert(std::is_same<typename D::Scalar, Scalar>::value, "must be same Scalar type");
   }
 
   /// Constructor from complex number and translation vector.
@@ -399,11 +373,9 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
   /// Precondition: complex number must not be close to zero.
   ///
   template <class D>
-  SOPHUS_FUNC Sim2(Vector2<Scalar> const& complex_number,
-                   Eigen::MatrixBase<D> const& translation)
+  SOPHUS_FUNC Sim2(Vector2<Scalar> const &complex_number, Eigen::MatrixBase<D> const &translation)
       : rxso2_(complex_number), translation_(translation) {
-    static_assert(std::is_same<typename D::Scalar, Scalar>::value,
-                  "must be same Scalar type");
+    static_assert(std::is_same<typename D::Scalar, Scalar>::value, "must be same Scalar type");
   }
 
   /// Constructor from 3x3 matrix
@@ -411,7 +383,7 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
   /// Precondition: Top-left 2x2 matrix needs to be "scaled-orthogonal" with
   ///               positive determinant. The last row must be ``(0, 0, 1)``.
   ///
-  SOPHUS_FUNC explicit Sim2(Matrix<Scalar, 3, 3> const& T)
+  SOPHUS_FUNC explicit Sim2(Matrix<Scalar, 3, 3> const &T)
       : rxso2_((T.template topLeftCorner<2, 2>()).eval()),
         translation_(T.template block<2, 1>(0, 2)) {}
 
@@ -420,41 +392,37 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
   /// using direct write access, the user needs to take care of that the
   /// complex number is not set close to zero.
   ///
-  SOPHUS_FUNC Scalar* data() {
+  SOPHUS_FUNC Scalar *data() {
     // rxso2_ and translation_ are laid out sequentially with no padding
     return rxso2_.data();
   }
 
   /// Const version of data() above.
   ///
-  SOPHUS_FUNC Scalar const* data() const {
+  SOPHUS_FUNC Scalar const *data() const {
     // rxso2_ and translation_ are laid out sequentially with no padding
     return rxso2_.data();
   }
 
   /// Accessor of RxSO2
   ///
-  SOPHUS_FUNC RxSo2Member& rxso2() { return rxso2_; }
+  SOPHUS_FUNC RxSo2Member &rxso2() { return rxso2_; }
 
   /// Mutator of RxSO2
   ///
-  SOPHUS_FUNC RxSo2Member const& rxso2() const { return rxso2_; }
+  SOPHUS_FUNC RxSo2Member const &rxso2() const { return rxso2_; }
 
   /// Mutator of translation vector
   ///
-  SOPHUS_FUNC TranslationMember& translation() { return translation_; }
+  SOPHUS_FUNC TranslationMember &translation() { return translation_; }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC TranslationMember const& translation() const {
-    return translation_;
-  }
+  SOPHUS_FUNC TranslationMember const &translation() const { return translation_; }
 
   /// Returns derivative of exp(x).matrix() wrt. ``x_i at x=0``.
   ///
-  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) {
-    return generator(i);
-  }
+  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) { return generator(i); }
 
   /// Derivative of Lie bracket with respect to first element.
   ///
@@ -477,7 +445,7 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
   /// ``expmat(.)`` being the matrix exponential and ``hat(.)`` the hat-operator
   /// of Sim(2), see below.
   ///
-  SOPHUS_FUNC static Sim2<Scalar> exp(Tangent const& a) {
+  SOPHUS_FUNC static Sim2<Scalar> exp(Tangent const &a) {
     // For the derivation of the exponential map of Sim(N) see
     // H. Strasdat, "Local Accuracy and Global Consistency for Efficient Visual
     // SLAM", PhD thesis, 2012.
@@ -536,10 +504,9 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
   ///
   /// The corresponding inverse is the vee()-operator, see below.
   ///
-  SOPHUS_FUNC static Transformation hat(Tangent const& a) {
+  SOPHUS_FUNC static Transformation hat(Tangent const &a) {
     Transformation Omega;
-    Omega.template topLeftCorner<2, 2>() =
-        RxSO2<Scalar>::hat(a.template tail<2>());
+    Omega.template topLeftCorner<2, 2>() = RxSO2<Scalar>::hat(a.template tail<2>());
     Omega.col(2).template head<2>() = a.template head<2>();
     Omega.row(2).setZero();
     return Omega;
@@ -554,7 +521,7 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
   /// with ``[A,B] := AB-BA`` being the matrix commutator, ``hat(.)`` the
   /// hat()-operator and ``vee(.)`` the vee()-operator of Sim(2).
   ///
-  SOPHUS_FUNC static Tangent lieBracket(Tangent const& a, Tangent const& b) {
+  SOPHUS_FUNC static Tangent lieBracket(Tangent const &a, Tangent const &b) {
     Vector2<Scalar> const upsilon1 = a.template head<2>();
     Vector2<Scalar> const upsilon2 = b.template head<2>();
     Scalar const theta1 = a[2];
@@ -563,10 +530,10 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
     Scalar const sigma2 = b[3];
 
     Tangent res;
-    res[0] = -theta1 * upsilon2[1] + theta2 * upsilon1[1] +
-             sigma1 * upsilon2[0] - sigma2 * upsilon1[0];
-    res[1] = theta1 * upsilon2[0] - theta2 * upsilon1[0] +
-             sigma1 * upsilon2[1] - sigma2 * upsilon1[1];
+    res[0] =
+        -theta1 * upsilon2[1] + theta2 * upsilon1[1] + sigma1 * upsilon2[0] - sigma2 * upsilon1[0];
+    res[1] =
+        theta1 * upsilon2[0] - theta2 * upsilon1[0] + sigma1 * upsilon2[1] - sigma2 * upsilon1[1];
     res[2] = Scalar(0);
     res[3] = Scalar(0);
 
@@ -580,7 +547,7 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
   /// hence the scale is in [0.5, 2].
   ///
   template <class UniformRandomBitGenerator>
-  static Sim2 sampleUniform(UniformRandomBitGenerator& generator) {
+  static Sim2 sampleUniform(UniformRandomBitGenerator &generator) {
     std::uniform_real_distribution<Scalar> uniform(Scalar(-1), Scalar(1));
     return Sim2(RxSO2<Scalar>::sampleUniform(generator),
                 Vector2<Scalar>(uniform(generator), uniform(generator)));
@@ -599,7 +566,7 @@ class Sim2 : public Sim2Base<Sim2<Scalar_, Options>> {
   ///                |  c  d  b |
   ///                |  0  0  0 |
   ///
-  SOPHUS_FUNC static Tangent vee(Transformation const& Omega) {
+  SOPHUS_FUNC static Tangent vee(Transformation const &Omega) {
     Tangent upsilon_omega_sigma;
     upsilon_omega_sigma.template head<2>() = Omega.col(2).template head<2>();
     upsilon_omega_sigma.template tail<2>() =
@@ -616,13 +583,12 @@ template <class Scalar, int Options>
 Sim2<Scalar, Options>::Sim2() : translation_(TranslationMember::Zero()) {
   static_assert(std::is_standard_layout<Sim2>::value,
                 "Assume standard layout for the use of offsetof check below.");
-  static_assert(
-      offsetof(Sim2, rxso2_) + sizeof(Scalar) * RxSO2<Scalar>::num_parameters ==
-          offsetof(Sim2, translation_),
-      "This class assumes packed storage and hence will only work "
-      "correctly depending on the compiler (options) - in "
-      "particular when using [this->data(), this-data() + "
-      "num_parameters] to access the raw data in a contiguous fashion.");
+  static_assert(offsetof(Sim2, rxso2_) + sizeof(Scalar) * RxSO2<Scalar>::num_parameters ==
+                    offsetof(Sim2, translation_),
+                "This class assumes packed storage and hence will only work "
+                "correctly depending on the compiler (options) - in "
+                "particular when using [this->data(), this-data() + "
+                "num_parameters] to access the raw data in a contiguous fashion.");
 }
 
 }  // namespace Sophus
@@ -648,28 +614,23 @@ class Map<Sophus::Sim2<Scalar_>, Options>
   using Base::operator*=;
   using Base::operator*;
 
-  SOPHUS_FUNC Map(Scalar* coeffs)
-      : rxso2_(coeffs),
-        translation_(coeffs + Sophus::RxSO2<Scalar>::num_parameters) {}
+  SOPHUS_FUNC Map(Scalar *coeffs)
+      : rxso2_(coeffs), translation_(coeffs + Sophus::RxSO2<Scalar>::num_parameters) {}
 
   /// Mutator of RxSO2
   ///
-  SOPHUS_FUNC Map<Sophus::RxSO2<Scalar>, Options>& rxso2() { return rxso2_; }
+  SOPHUS_FUNC Map<Sophus::RxSO2<Scalar>, Options> &rxso2() { return rxso2_; }
 
   /// Accessor of RxSO2
   ///
-  SOPHUS_FUNC Map<Sophus::RxSO2<Scalar>, Options> const& rxso2() const {
-    return rxso2_;
-  }
+  SOPHUS_FUNC Map<Sophus::RxSO2<Scalar>, Options> const &rxso2() const { return rxso2_; }
 
   /// Mutator of translation vector
   ///
-  SOPHUS_FUNC Map<Sophus::Vector2<Scalar>, Options>& translation() {
-    return translation_;
-  }
+  SOPHUS_FUNC Map<Sophus::Vector2<Scalar>, Options> &translation() { return translation_; }
 
   /// Accessor of translation vector
-  SOPHUS_FUNC Map<Sophus::Vector2<Scalar>, Options> const& translation() const {
+  SOPHUS_FUNC Map<Sophus::Vector2<Scalar>, Options> const &translation() const {
     return translation_;
   }
 
@@ -696,20 +657,16 @@ class Map<Sophus::Sim2<Scalar_> const, Options>
   using Base::operator*=;
   using Base::operator*;
 
-  SOPHUS_FUNC Map(Scalar const* coeffs)
-      : rxso2_(coeffs),
-        translation_(coeffs + Sophus::RxSO2<Scalar>::num_parameters) {}
+  SOPHUS_FUNC Map(Scalar const *coeffs)
+      : rxso2_(coeffs), translation_(coeffs + Sophus::RxSO2<Scalar>::num_parameters) {}
 
   /// Accessor of RxSO2
   ///
-  SOPHUS_FUNC Map<Sophus::RxSO2<Scalar> const, Options> const& rxso2() const {
-    return rxso2_;
-  }
+  SOPHUS_FUNC Map<Sophus::RxSO2<Scalar> const, Options> const &rxso2() const { return rxso2_; }
 
   /// Accessor of translation vector
   ///
-  SOPHUS_FUNC Map<Sophus::Vector2<Scalar> const, Options> const& translation()
-      const {
+  SOPHUS_FUNC Map<Sophus::Vector2<Scalar> const, Options> const &translation() const {
     return translation_;
   }
 

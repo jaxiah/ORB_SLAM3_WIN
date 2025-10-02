@@ -4,17 +4,16 @@
 #ifndef SOPHUS_COMMON_HPP
 #define SOPHUS_COMMON_HPP
 
+#include <Eigen/Core>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
 #include <type_traits>
 
-#include <Eigen/Core>
-
 #if !defined(SOPHUS_DISABLE_ENSURES)
 #include "formatstring.hpp"
-#endif //!defined(SOPHUS_DISABLE_ENSURES)
+#endif  //! defined(SOPHUS_DISABLE_ENSURES)
 
 // following boost's assert.hpp
 #undef SOPHUS_ENSURE
@@ -37,8 +36,8 @@
 #define EIGEN_DEVICE_FUNC
 #endif
 
-// NVCC on windows has issues with defaulting the Map specialization constructors, so
-// special case that specific platform case.
+// NVCC on windows has issues with defaulting the Map specialization
+// constructors, so special case that specific platform case.
 #if defined(_MSC_VER) && defined(__CUDACC__)
 #define SOPHUS_WINDOW_NVCC_FALLBACK
 #endif
@@ -52,39 +51,33 @@
 #elif defined(SOPHUS_ENABLE_ENSURE_HANDLER)
 
 namespace Sophus {
-void ensureFailed(char const* function, char const* file, int line,
-                  char const* description);
+void ensureFailed(char const *function, char const *file, int line, char const *description);
 }
 
-#define SOPHUS_ENSURE(expr, ...)                     \
-  ((expr) ? ((void)0)                                \
-          : ::Sophus::ensureFailed(                  \
-                SOPHUS_FUNCTION, __FILE__, __LINE__, \
-                Sophus::details::FormatString(__VA_ARGS__).c_str()))
+#define SOPHUS_ENSURE(expr, ...)                                        \
+  ((expr) ? ((void)0)                                                   \
+          : ::Sophus::ensureFailed(SOPHUS_FUNCTION, __FILE__, __LINE__, \
+                                   Sophus::details::FormatString(__VA_ARGS__).c_str()))
 #else
 // LCOV_EXCL_START
 
 namespace Sophus {
 template <class... Args>
-SOPHUS_FUNC void defaultEnsure(char const* function, char const* file, int line,
-                               char const* description, Args&&... args) {
-  std::printf("Sophus ensure failed in function '%s', file '%s', line %d.\n",
-              function, file, line);
+SOPHUS_FUNC void defaultEnsure(
+    char const *function, char const *file, int line, char const *description, Args &&...args) {
+  std::printf("Sophus ensure failed in function '%s', file '%s', line %d.\n", function, file, line);
 #ifdef __CUDACC__
   std::printf("%s", description);
 #else
-  std::cout << details::FormatString(description, std::forward<Args>(args)...)
-            << std::endl;
+  std::cout << details::FormatString(description, std::forward<Args>(args)...) << std::endl;
   std::abort();
 #endif
 }
 }  // namespace Sophus
 
 // LCOV_EXCL_STOP
-#define SOPHUS_ENSURE(expr, ...)                                       \
-  ((expr) ? ((void)0)                                                  \
-          : Sophus::defaultEnsure(SOPHUS_FUNCTION, __FILE__, __LINE__, \
-                                  ##__VA_ARGS__))
+#define SOPHUS_ENSURE(expr, ...) \
+  ((expr) ? ((void)0) : Sophus::defaultEnsure(SOPHUS_FUNCTION, __FILE__, __LINE__, ##__VA_ARGS__))
 #endif
 
 namespace Sophus {
@@ -98,22 +91,16 @@ struct Constants {
     return sqrt(epsilon());
   }
 
-  SOPHUS_FUNC static Scalar pi() {
-    return Scalar(3.141592653589793238462643383279502884);
-  }
+  SOPHUS_FUNC static Scalar pi() { return Scalar(3.141592653589793238462643383279502884); }
 };
 
 template <>
 struct Constants<float> {
-  SOPHUS_FUNC static float constexpr epsilon() {
-    return static_cast<float>(1e-5);
-  }
+  SOPHUS_FUNC static float constexpr epsilon() { return static_cast<float>(1e-5); }
 
   SOPHUS_FUNC static float epsilonSqrt() { return std::sqrt(epsilon()); }
 
-  SOPHUS_FUNC static float constexpr pi() {
-    return 3.141592653589793238462643383279502884f;
-  }
+  SOPHUS_FUNC static float constexpr pi() { return 3.141592653589793238462643383279502884f; }
 };
 
 /// Nullopt type of lightweight optional class.
@@ -135,26 +122,26 @@ class optional {
 
   optional(nullopt_t) : is_valid_(false) {}
 
-  optional(T const& type) : type_(type), is_valid_(true) {}
+  optional(T const &type) : type_(type), is_valid_(true) {}
 
   explicit operator bool() const { return is_valid_; }
 
-  T const* operator->() const {
+  T const *operator->() const {
     SOPHUS_ENSURE(is_valid_, "must be valid");
     return &type_;
   }
 
-  T* operator->() {
+  T *operator->() {
     SOPHUS_ENSURE(is_valid_, "must be valid");
     return &type_;
   }
 
-  T const& operator*() const {
+  T const &operator*() const {
     SOPHUS_ENSURE(is_valid_, "must be valid");
     return type_;
   }
 
-  T& operator*() {
+  T &operator*() {
     SOPHUS_ENSURE(is_valid_, "must be valid");
     return type_;
   }

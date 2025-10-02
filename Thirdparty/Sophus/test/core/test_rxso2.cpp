@@ -1,6 +1,6 @@
 #include <iostream>
-
 #include <sophus/rxso2.hpp>
+
 #include "tests.hpp"
 
 // Explicit instantiate all class templates so that all member methods
@@ -35,11 +35,9 @@ class Tests {
     rxso2_vec_.push_back(RxSO2Type::exp(Tangent(0.00001, 0.)));
     rxso2_vec_.push_back(RxSO2Type::exp(Tangent(0.00001, 0.00001)));
     rxso2_vec_.push_back(RxSO2Type::exp(Tangent(kPi, 0.9)));
-    rxso2_vec_.push_back(RxSO2Type::exp(Tangent(0.2, 0)) *
-                         RxSO2Type::exp(Tangent(kPi, 0.0)) *
+    rxso2_vec_.push_back(RxSO2Type::exp(Tangent(0.2, 0)) * RxSO2Type::exp(Tangent(kPi, 0.0)) *
                          RxSO2Type::exp(Tangent(-0.2, 0)));
-    rxso2_vec_.push_back(RxSO2Type::exp(Tangent(0.3, 0)) *
-                         RxSO2Type::exp(Tangent(kPi, 0.001)) *
+    rxso2_vec_.push_back(RxSO2Type::exp(Tangent(0.3, 0)) * RxSO2Type::exp(Tangent(kPi, 0.001)) *
                          RxSO2Type::exp(Tangent(-0.3, 0)));
 
     Tangent tmp;
@@ -107,12 +105,10 @@ class Tests {
     RxSO2Type small2(Scalar(1.1) * Constants<Scalar>::epsilon(),
                      SO2Type::exp(Constants<Scalar>::pi()));
     RxSO2Type saturated_product = small1 * small2;
-    SOPHUS_TEST_APPROX(passed, saturated_product.scale(),
-                       Constants<Scalar>::epsilon(),
+    SOPHUS_TEST_APPROX(passed, saturated_product.scale(), Constants<Scalar>::epsilon(),
                        Constants<Scalar>::epsilon());
     SOPHUS_TEST_APPROX(passed, saturated_product.so2().matrix(),
-                       (small1.so2() * small2.so2()).matrix(),
-                       Constants<Scalar>::epsilon());
+                       (small1.so2() * small2.so2()).matrix(), Constants<Scalar>::epsilon());
     return passed;
   }
 
@@ -129,12 +125,10 @@ class Tests {
 
     Eigen::Matrix<Scalar, 2, 1> raw2 = {1, 0};
     Eigen::Map<RxSO2Type> map_of_rxso2(raw2.data());
-    SOPHUS_TEST_APPROX(passed, map_of_rxso2.complex().eval(), raw2,
-                       Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, map_of_rxso2.complex().eval(), raw2, Constants<Scalar>::epsilon());
     SOPHUS_TEST_EQUAL(passed, map_of_rxso2.complex().data(), raw2.data());
     Eigen::Map<RxSO2Type> shallow_copy = map_of_rxso2;
-    SOPHUS_TEST_EQUAL(passed, shallow_copy.complex().eval(),
-                      map_of_rxso2.complex().eval());
+    SOPHUS_TEST_EQUAL(passed, shallow_copy.complex().eval(), map_of_rxso2.complex().eval());
 
     RxSO2Type const const_so2(raw2);
     for (int i = 0; i < 2; ++i) {
@@ -160,14 +154,12 @@ class Tests {
 
     const RotationMatrixType r = map_of_rxso2_3.rotationMatrix();
     SOPHUS_TEST_APPROX(passed, r_ref, r, Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed, map_of_rxso2_3.complex().eval(),
-                       rxso2_copy3.complex().eval(),
+    SOPHUS_TEST_APPROX(passed, map_of_rxso2_3.complex().eval(), rxso2_copy3.complex().eval(),
                        Constants<Scalar>::epsilon());
 
     const RotationMatrixType r_const = const_map_of_rxso2_3.rotationMatrix();
     SOPHUS_TEST_APPROX(passed, r_ref, r_const, Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed, const_map_of_rxso2_3.complex().eval(),
-                       rxso2_copy3.complex().eval(),
+    SOPHUS_TEST_APPROX(passed, const_map_of_rxso2_3.complex().eval(), rxso2_copy3.complex().eval(),
                        Constants<Scalar>::epsilon());
 
     Eigen::Matrix<Scalar, 2, 1> data1, data2;
@@ -198,38 +190,32 @@ class Tests {
     RxSO2Type rxso2;
     Scalar scale(1.2);
     rxso2.setScale(scale);
-    SOPHUS_TEST_APPROX(passed, scale, rxso2.scale(),
-                       Constants<Scalar>::epsilon(), "setScale");
+    SOPHUS_TEST_APPROX(passed, scale, rxso2.scale(), Constants<Scalar>::epsilon(), "setScale");
     Scalar angle(0.2);
     rxso2.setAngle(angle);
-    SOPHUS_TEST_APPROX(passed, angle, rxso2.angle(),
-                       Constants<Scalar>::epsilon(), "setAngle");
-    SOPHUS_TEST_APPROX(passed, scale, rxso2.scale(),
-                       Constants<Scalar>::epsilon(),
+    SOPHUS_TEST_APPROX(passed, angle, rxso2.angle(), Constants<Scalar>::epsilon(), "setAngle");
+    SOPHUS_TEST_APPROX(passed, scale, rxso2.scale(), Constants<Scalar>::epsilon(),
                        "setAngle leaves scale as is");
 
     auto so2 = rxso2_vec_[0].so2();
     rxso2.setSO2(so2);
-    SOPHUS_TEST_APPROX(passed, scale, rxso2.scale(),
-                       Constants<Scalar>::epsilon(), "setSO2");
+    SOPHUS_TEST_APPROX(passed, scale, rxso2.scale(), Constants<Scalar>::epsilon(), "setSO2");
     SOPHUS_TEST_APPROX(passed, RxSO2Type(scale, so2).matrix(), rxso2.matrix(),
                        Constants<Scalar>::epsilon(), "RxSO2(scale, SO2)");
-    SOPHUS_TEST_APPROX(passed, RxSO2Type(scale, so2.matrix()).matrix(),
-                       rxso2.matrix(), Constants<Scalar>::epsilon(),
-                       "RxSO2(scale, SO2)");
+    SOPHUS_TEST_APPROX(passed, RxSO2Type(scale, so2.matrix()).matrix(), rxso2.matrix(),
+                       Constants<Scalar>::epsilon(), "RxSO2(scale, SO2)");
     Matrix2<Scalar> R = SO2<Scalar>::exp(Scalar(0.2)).matrix();
     Matrix2<Scalar> sR = R * Scalar(1.3);
-    SOPHUS_TEST_APPROX(passed, RxSO2Type(sR).matrix(), sR,
-                       Constants<Scalar>::epsilon(), "RxSO2(sR)");
+    SOPHUS_TEST_APPROX(passed, RxSO2Type(sR).matrix(), sR, Constants<Scalar>::epsilon(),
+                       "RxSO2(sR)");
     rxso2.setScaledRotationMatrix(sR);
     SOPHUS_TEST_APPROX(passed, sR, rxso2.matrix(), Constants<Scalar>::epsilon(),
                        "setScaleRotationMatrix");
     rxso2.setScale(scale);
     rxso2.setRotationMatrix(R);
-    SOPHUS_TEST_APPROX(passed, R, rxso2.rotationMatrix(),
-                       Constants<Scalar>::epsilon(), "setRotationMatrix");
-    SOPHUS_TEST_APPROX(passed, scale, rxso2.scale(),
-                       Constants<Scalar>::epsilon(), "setScale");
+    SOPHUS_TEST_APPROX(passed, R, rxso2.rotationMatrix(), Constants<Scalar>::epsilon(),
+                       "setRotationMatrix");
+    SOPHUS_TEST_APPROX(passed, scale, rxso2.scale(), Constants<Scalar>::epsilon(), "setScale");
 
     return passed;
   }

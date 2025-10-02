@@ -14,7 +14,7 @@ namespace Sophus {
 /// Takes in arbitrary square matrix and returns true if it is
 /// orthogonal.
 template <class D>
-SOPHUS_FUNC bool isOrthogonal(Eigen::MatrixBase<D> const& R) {
+SOPHUS_FUNC bool isOrthogonal(Eigen::MatrixBase<D> const &R) {
   using Scalar = typename D::Scalar;
   static int const N = D::RowsAtCompileTime;
   static int const M = D::ColsAtCompileTime;
@@ -30,7 +30,7 @@ SOPHUS_FUNC bool isOrthogonal(Eigen::MatrixBase<D> const& R) {
 /// "scaled-orthogonal" with positive determinant.
 ///
 template <class D>
-SOPHUS_FUNC bool isScaledOrthogonalAndPositive(Eigen::MatrixBase<D> const& sR) {
+SOPHUS_FUNC bool isScaledOrthogonalAndPositive(Eigen::MatrixBase<D> const &sR) {
   using Scalar = typename D::Scalar;
   static int const N = D::RowsAtCompileTime;
   static int const M = D::ColsAtCompileTime;
@@ -49,17 +49,15 @@ SOPHUS_FUNC bool isScaledOrthogonalAndPositive(Eigen::MatrixBase<D> const& sR) {
   static_assert(N >= 2, "must have compile time dimension >= 2");
 
   return (sR * sR.transpose() - scale_sqr * Matrix<Scalar, N, N>::Identity())
-             .template lpNorm<Eigen::Infinity>() <
-         sqrt(Constants<Scalar>::epsilon());
+             .template lpNorm<Eigen::Infinity>() < sqrt(Constants<Scalar>::epsilon());
 }
 
 /// Takes in arbitrary square matrix (2x2 or larger) and returns closest
 /// orthogonal matrix with positive determinant.
 template <class D>
-SOPHUS_FUNC enable_if_t<
-    std::is_floating_point<typename D::Scalar>::value,
-    Matrix<typename D::Scalar, D::RowsAtCompileTime, D::RowsAtCompileTime>>
-makeRotationMatrix(Eigen::MatrixBase<D> const& R) {
+SOPHUS_FUNC enable_if_t<std::is_floating_point<typename D::Scalar>::value,
+                        Matrix<typename D::Scalar, D::RowsAtCompileTime, D::RowsAtCompileTime>>
+makeRotationMatrix(Eigen::MatrixBase<D> const &R) {
   using Scalar = typename D::Scalar;
   static int const N = D::RowsAtCompileTime;
   static int const M = D::ColsAtCompileTime;
@@ -67,8 +65,7 @@ makeRotationMatrix(Eigen::MatrixBase<D> const& R) {
   static_assert(N == M, "must be a square matrix");
   static_assert(N >= 2, "must have compile time dimension >= 2");
 
-  Eigen::JacobiSVD<Matrix<Scalar, N, N>> svd(
-      R, Eigen::ComputeFullU | Eigen::ComputeFullV);
+  Eigen::JacobiSVD<Matrix<Scalar, N, N>> svd(R, Eigen::ComputeFullU | Eigen::ComputeFullV);
 
   // Determine determinant of orthogonal matrix U*V'.
   Scalar d = (svd.matrixU() * svd.matrixV().transpose()).determinant();

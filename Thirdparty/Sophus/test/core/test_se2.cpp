@@ -1,7 +1,7 @@
 #include <iostream>
-
 #include <sophus/se2.hpp>
 #include <unsupported/Eigen/MatrixFunctions>
+
 #include "tests.hpp"
 
 // Explicit instantiate all class templates so that all member methods
@@ -29,25 +29,18 @@ class Tests {
   Scalar const kPi = Constants<Scalar>::pi();
 
   Tests() {
+    se2_vec_.push_back(SE2Type(SO2Type(Scalar(0.0)), Point(Scalar(0), Scalar(0))));
+    se2_vec_.push_back(SE2Type(SO2Type(Scalar(0.2)), Point(Scalar(10), Scalar(0))));
+    se2_vec_.push_back(SE2Type(SO2Type(Scalar(0.)), Point(Scalar(0), Scalar(100))));
+    se2_vec_.push_back(SE2Type(SO2Type(Scalar(-1.)), Point(Scalar(20), -Scalar(1))));
     se2_vec_.push_back(
-        SE2Type(SO2Type(Scalar(0.0)), Point(Scalar(0), Scalar(0))));
-    se2_vec_.push_back(
-        SE2Type(SO2Type(Scalar(0.2)), Point(Scalar(10), Scalar(0))));
-    se2_vec_.push_back(
-        SE2Type(SO2Type(Scalar(0.)), Point(Scalar(0), Scalar(100))));
-    se2_vec_.push_back(
-        SE2Type(SO2Type(Scalar(-1.)), Point(Scalar(20), -Scalar(1))));
-    se2_vec_.push_back(
-        SE2Type(SO2Type(Scalar(0.00001)),
-                Point(Scalar(-0.00000001), Scalar(0.0000000001))));
-    se2_vec_.push_back(
-        SE2Type(SO2Type(Scalar(0.2)), Point(Scalar(0), Scalar(0))) *
-        SE2Type(SO2Type(kPi), Point(Scalar(0), Scalar(0))) *
-        SE2Type(SO2Type(Scalar(-0.2)), Point(Scalar(0), Scalar(0))));
-    se2_vec_.push_back(
-        SE2Type(SO2Type(Scalar(0.3)), Point(Scalar(2), Scalar(0))) *
-        SE2Type(SO2Type(kPi), Point(Scalar(0), Scalar(0))) *
-        SE2Type(SO2Type(Scalar(-0.3)), Point(Scalar(0), Scalar(6))));
+        SE2Type(SO2Type(Scalar(0.00001)), Point(Scalar(-0.00000001), Scalar(0.0000000001))));
+    se2_vec_.push_back(SE2Type(SO2Type(Scalar(0.2)), Point(Scalar(0), Scalar(0))) *
+                       SE2Type(SO2Type(kPi), Point(Scalar(0), Scalar(0))) *
+                       SE2Type(SO2Type(Scalar(-0.2)), Point(Scalar(0), Scalar(0))));
+    se2_vec_.push_back(SE2Type(SO2Type(Scalar(0.3)), Point(Scalar(2), Scalar(0))) *
+                       SE2Type(SO2Type(kPi), Point(Scalar(0), Scalar(0))) *
+                       SE2Type(SO2Type(Scalar(-0.3)), Point(Scalar(0), Scalar(6))));
 
     Tangent tmp;
     tmp << Scalar(0), Scalar(0), Scalar(0);
@@ -87,15 +80,12 @@ class Tests {
     Eigen::Matrix<Scalar, 4, 1> raw;
     raw << Scalar(0), Scalar(1), Scalar(0), Scalar(3);
     Eigen::Map<SE2Type const> const_se2_map(raw.data());
-    SOPHUS_TEST_APPROX(passed, const_se2_map.unit_complex().eval(),
-                       raw.template head<2>().eval(),
+    SOPHUS_TEST_APPROX(passed, const_se2_map.unit_complex().eval(), raw.template head<2>().eval(),
                        Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed, const_se2_map.translation().eval(),
-                       raw.template tail<2>().eval(),
+    SOPHUS_TEST_APPROX(passed, const_se2_map.translation().eval(), raw.template tail<2>().eval(),
                        Constants<Scalar>::epsilon());
     SOPHUS_TEST_EQUAL(passed, const_se2_map.unit_complex().data(), raw.data());
-    SOPHUS_TEST_EQUAL(passed, const_se2_map.translation().data(),
-                      raw.data() + 2);
+    SOPHUS_TEST_EQUAL(passed, const_se2_map.translation().data(), raw.data() + 2);
     Eigen::Map<SE2Type const> const_shallow_copy = const_se2_map;
     SOPHUS_TEST_EQUAL(passed, const_shallow_copy.unit_complex().eval(),
                       const_se2_map.unit_complex().eval());
@@ -107,28 +97,23 @@ class Tests {
     Eigen::Map<SE2Type> map_of_se3(raw.data());
     map_of_se3.setComplex(raw2.template head<2>());
     map_of_se3.translation() = raw2.template tail<2>();
-    SOPHUS_TEST_APPROX(passed, map_of_se3.unit_complex().eval(),
-                       raw2.template head<2>().eval(),
+    SOPHUS_TEST_APPROX(passed, map_of_se3.unit_complex().eval(), raw2.template head<2>().eval(),
                        Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed, map_of_se3.translation().eval(),
-                       raw2.template tail<2>().eval(),
+    SOPHUS_TEST_APPROX(passed, map_of_se3.translation().eval(), raw2.template tail<2>().eval(),
                        Constants<Scalar>::epsilon());
     SOPHUS_TEST_EQUAL(passed, map_of_se3.unit_complex().data(), raw.data());
     SOPHUS_TEST_EQUAL(passed, map_of_se3.translation().data(), raw.data() + 2);
     SOPHUS_TEST_NEQ(passed, map_of_se3.unit_complex().data(), raw2.data());
     Eigen::Map<SE2Type> shallow_copy = map_of_se3;
-    SOPHUS_TEST_EQUAL(passed, shallow_copy.unit_complex().eval(),
-                      map_of_se3.unit_complex().eval());
-    SOPHUS_TEST_EQUAL(passed, shallow_copy.translation().eval(),
-                      map_of_se3.translation().eval());
+    SOPHUS_TEST_EQUAL(passed, shallow_copy.unit_complex().eval(), map_of_se3.unit_complex().eval());
+    SOPHUS_TEST_EQUAL(passed, shallow_copy.translation().eval(), map_of_se3.translation().eval());
     Eigen::Map<SE2Type> const const_map_of_se2 = map_of_se3;
     SOPHUS_TEST_EQUAL(passed, const_map_of_se2.unit_complex().eval(),
                       map_of_se3.unit_complex().eval());
     SOPHUS_TEST_EQUAL(passed, const_map_of_se2.translation().eval(),
                       map_of_se3.translation().eval());
 
-    SE2Type const const_se2(raw2.template head<2>().eval(),
-                            raw2.template tail<2>().eval());
+    SE2Type const const_se2(raw2.template head<2>().eval(), raw2.template tail<2>().eval());
     for (int i = 0; i < 4; ++i) {
       SOPHUS_TEST_EQUAL(passed, const_se2.data()[i], raw2.data()[i]);
     }
@@ -143,15 +128,13 @@ class Tests {
     }
 
     SE2Type trans = SE2Type::transX(Scalar(0.2));
-    SOPHUS_TEST_APPROX(passed, trans.translation().x(), Scalar(0.2),
-                       Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, trans.translation().x(), Scalar(0.2), Constants<Scalar>::epsilon());
     trans = SE2Type::transY(Scalar(0.7));
-    SOPHUS_TEST_APPROX(passed, trans.translation().y(), Scalar(0.7),
-                       Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, trans.translation().y(), Scalar(0.7), Constants<Scalar>::epsilon());
 
     Eigen::Matrix<Scalar, 4, 1> data1, data2;
     data1 << Scalar(0), Scalar(1), Scalar(1), Scalar(2);
-    data1 << Scalar(1), Scalar(0),  Scalar(2), Scalar(1);
+    data1 << Scalar(1), Scalar(0), Scalar(2), Scalar(1);
 
     Eigen::Map<SE2Type> map1(data1.data()), map2(data2.data());
 
@@ -177,8 +160,7 @@ class Tests {
     SE2Type se2;
     SO2Type R(Scalar(0.2));
     se2.setRotationMatrix(R.matrix());
-    SOPHUS_TEST_APPROX(passed, se2.rotationMatrix(), R.matrix(),
-                       Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, se2.rotationMatrix(), R.matrix(), Constants<Scalar>::epsilon());
 
     Eigen::Matrix<Scalar, 4, 1> raw;
     raw << Scalar(1), Scalar(0), Scalar(3), Scalar(1);
@@ -199,15 +181,14 @@ class Tests {
     Point translation = se2.translation();
     SO2Type so2 = se2.so2();
 
-    SOPHUS_TEST_APPROX(passed, SE2Type(so2.log(), translation).matrix(),
-                       se2.matrix(), Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, SE2Type(so2.log(), translation).matrix(), se2.matrix(),
+                       Constants<Scalar>::epsilon());
     SOPHUS_TEST_APPROX(passed, SE2Type(so2, translation).matrix(), se2.matrix(),
                        Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed, SE2Type(so2.matrix(), translation).matrix(),
-                       se2.matrix(), Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed,
-                       SE2Type(so2.unit_complex(), translation).matrix(),
-                       se2.matrix(), Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, SE2Type(so2.matrix(), translation).matrix(), se2.matrix(),
+                       Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, SE2Type(so2.unit_complex(), translation).matrix(), se2.matrix(),
+                       Constants<Scalar>::epsilon());
     SOPHUS_TEST_APPROX(passed, SE2Type(se2.matrix()).matrix(), se2.matrix(),
                        Constants<Scalar>::epsilon());
 
@@ -222,8 +203,7 @@ class Tests {
       SE2Type se2 = SE2Type::fitToSE2(T);
       SE2Type se2_2 = SE2Type::fitToSE2(se2.matrix());
 
-      SOPHUS_TEST_APPROX(passed, se2.matrix(), se2_2.matrix(),
-                         Constants<Scalar>::epsilon());
+      SOPHUS_TEST_APPROX(passed, se2.matrix(), se2_2.matrix(), Constants<Scalar>::epsilon());
     }
     return passed;
   }

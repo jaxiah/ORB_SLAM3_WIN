@@ -1,4 +1,5 @@
 #include <iostream>
+
 #include "sophus/geometry.hpp"
 
 int main() {
@@ -14,8 +15,7 @@ int main() {
   std::cout << "R1:\n" << R1.matrix() << std::endl;
   std::cout << "R2:\n" << R2.matrix() << std::endl;
   std::cout << "R3:\n" << R3.matrix() << std::endl;
-  std::cout << "Their product R1*R2*R3:\n"
-            << (R1 * R2 * R3).matrix() << std::endl;
+  std::cout << "Their product R1*R2*R3:\n" << (R1 * R2 * R3).matrix() << std::endl;
   std::cout << std::endl;
 
   // Rotation matrices can act on vectors
@@ -30,8 +30,7 @@ int main() {
 
   // SO(3) are internally represented as unit quaternions.
   std::cout << "R1 in matrix form:\n" << R1.matrix() << std::endl;
-  std::cout << "R1 in unit quaternion form:\n"
-            << R1.unit_quaternion().coeffs() << std::endl;
+  std::cout << "R1 in unit quaternion form:\n" << R1.unit_quaternion().coeffs() << std::endl;
   // Note that the order of coefficiences of Eigen's quaternion class is
   // (imag0, imag1, imag2, real)
   std::cout << std::endl;

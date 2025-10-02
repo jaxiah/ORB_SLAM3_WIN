@@ -1,8 +1,7 @@
 #include <iostream>
-
+#include <sophus/sim3.hpp>
 #include <unsupported/Eigen/MatrixFunctions>
 
-#include <sophus/sim3.hpp>
 #include "tests.hpp"
 
 // Explicit instantiate all class templates so that all member methods
@@ -32,77 +31,57 @@ class Tests {
 
   Tests() {
     sim3_vec_.push_back(
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.2), Scalar(0.5),
-                                            Scalar(0.0), Scalar(1.))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.2), Scalar(0.5), Scalar(0.0), Scalar(1.))),
                  Point(Scalar(0), Scalar(0), Scalar(0))));
     sim3_vec_.push_back(
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.2), Scalar(0.5),
-                                            Scalar(-1.0), Scalar(1.1))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.2), Scalar(0.5), Scalar(-1.0), Scalar(1.1))),
                  Point(Scalar(10), Scalar(0), Scalar(0))));
     sim3_vec_.push_back(
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.), Scalar(0.),
-                                            Scalar(0.))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.), Scalar(0.), Scalar(0.))),
                  Point(Scalar(0), Scalar(10), Scalar(5))));
     sim3_vec_.push_back(
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.), Scalar(0.),
-                                            Scalar(1.1))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.), Scalar(0.), Scalar(1.1))),
                  Point(Scalar(0), Scalar(10), Scalar(5))));
     sim3_vec_.push_back(
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.),
-                                            Scalar(0.00001), Scalar(0.))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.), Scalar(0.00001), Scalar(0.))),
                  Point(Scalar(0), Scalar(0), Scalar(0))));
     sim3_vec_.push_back(Sim3Type(
-        RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.), Scalar(0.00001),
-                                   Scalar(0.0000001))),
+        RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.), Scalar(0.00001), Scalar(0.0000001))),
         Point(Scalar(1), Scalar(-1.00000001), Scalar(2.0000000001))));
     sim3_vec_.push_back(
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.),
-                                            Scalar(0.00001), Scalar(0))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.), Scalar(0.), Scalar(0.00001), Scalar(0))),
                  Point(Scalar(0.01), Scalar(0), Scalar(0))));
-    sim3_vec_.push_back(Sim3Type(
-        RxSO3Type::exp(Vector4Type(kPi, Scalar(0), Scalar(0), Scalar(0.9))),
-        Point(Scalar(4), Scalar(-5), Scalar(0))));
     sim3_vec_.push_back(
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.2), Scalar(0.5),
-                                            Scalar(0.0), Scalar(0))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(kPi, Scalar(0), Scalar(0), Scalar(0.9))),
+                 Point(Scalar(4), Scalar(-5), Scalar(0))));
+    sim3_vec_.push_back(
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.2), Scalar(0.5), Scalar(0.0), Scalar(0))),
                  Point(Scalar(0), Scalar(0), Scalar(0))) *
-        Sim3Type(
-            RxSO3Type::exp(Vector4Type(kPi, Scalar(0), Scalar(0), Scalar(0))),
-            Point(Scalar(0), Scalar(0), Scalar(0))) *
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(-0.2), Scalar(-0.5),
-                                            Scalar(-0.0), Scalar(0))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(kPi, Scalar(0), Scalar(0), Scalar(0))),
+                 Point(Scalar(0), Scalar(0), Scalar(0))) *
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(-0.2), Scalar(-0.5), Scalar(-0.0), Scalar(0))),
                  Point(Scalar(0), Scalar(0), Scalar(0))));
     sim3_vec_.push_back(
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.3), Scalar(0.5),
-                                            Scalar(0.1), Scalar(0))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.3), Scalar(0.5), Scalar(0.1), Scalar(0))),
                  Point(Scalar(2), Scalar(0), Scalar(-7))) *
-        Sim3Type(
-            RxSO3Type::exp(Vector4Type(kPi, Scalar(0), Scalar(0), Scalar(0))),
-            Point(Scalar(0), Scalar(0), Scalar(0))) *
-        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(-0.3), Scalar(-0.5),
-                                            Scalar(-0.1), Scalar(0))),
+        Sim3Type(RxSO3Type::exp(Vector4Type(kPi, Scalar(0), Scalar(0), Scalar(0))),
+                 Point(Scalar(0), Scalar(0), Scalar(0))) *
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(-0.3), Scalar(-0.5), Scalar(-0.1), Scalar(0))),
                  Point(Scalar(0), Scalar(6), Scalar(0))));
     Tangent tmp;
-    tmp << Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0),
-        Scalar(0);
+    tmp << Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0);
     tangent_vec_.push_back(tmp);
-    tmp << Scalar(1), Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0),
-        Scalar(0);
+    tmp << Scalar(1), Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0);
     tangent_vec_.push_back(tmp);
-    tmp << Scalar(0), Scalar(1), Scalar(0), Scalar(1), Scalar(0), Scalar(0),
-        Scalar(0.1);
+    tmp << Scalar(0), Scalar(1), Scalar(0), Scalar(1), Scalar(0), Scalar(0), Scalar(0.1);
     tangent_vec_.push_back(tmp);
-    tmp << Scalar(0), Scalar(0), Scalar(1), Scalar(0), Scalar(1), Scalar(0),
-        Scalar(0.1);
+    tmp << Scalar(0), Scalar(0), Scalar(1), Scalar(0), Scalar(1), Scalar(0), Scalar(0.1);
     tangent_vec_.push_back(tmp);
-    tmp << Scalar(-1), Scalar(1), Scalar(0), Scalar(0), Scalar(0), Scalar(1),
-        Scalar(-0.1);
+    tmp << Scalar(-1), Scalar(1), Scalar(0), Scalar(0), Scalar(0), Scalar(1), Scalar(-0.1);
     tangent_vec_.push_back(tmp);
-    tmp << Scalar(20), Scalar(-1), Scalar(0), Scalar(-1), Scalar(1), Scalar(0),
-        Scalar(-0.1);
+    tmp << Scalar(20), Scalar(-1), Scalar(0), Scalar(-1), Scalar(1), Scalar(0), Scalar(-0.1);
     tangent_vec_.push_back(tmp);
-    tmp << Scalar(30), Scalar(5), Scalar(-1), Scalar(20), Scalar(-1), Scalar(0),
-        Scalar(1.5);
+    tmp << Scalar(30), Scalar(5), Scalar(-1), Scalar(20), Scalar(-1), Scalar(0), Scalar(1.5);
     tangent_vec_.push_back(tmp);
 
     point_vec_.push_back(Point(Scalar(1), Scalar(2), Scalar(4)));
@@ -125,19 +104,14 @@ class Tests {
   bool testRawDataAcces() {
     bool passed = true;
     Eigen::Matrix<Scalar, 7, 1> raw;
-    raw << Scalar(0), Scalar(1), Scalar(0), Scalar(0), Scalar(1), Scalar(3),
-        Scalar(2);
+    raw << Scalar(0), Scalar(1), Scalar(0), Scalar(0), Scalar(1), Scalar(3), Scalar(2);
     Eigen::Map<Sim3Type const> map_of_const_sim3(raw.data());
     SOPHUS_TEST_APPROX(passed, map_of_const_sim3.quaternion().coeffs().eval(),
-                       raw.template head<4>().eval(),
-                       Constants<Scalar>::epsilon());
+                       raw.template head<4>().eval(), Constants<Scalar>::epsilon());
     SOPHUS_TEST_APPROX(passed, map_of_const_sim3.translation().eval(),
-                       raw.template tail<3>().eval(),
-                       Constants<Scalar>::epsilon());
-    SOPHUS_TEST_EQUAL(passed, map_of_const_sim3.quaternion().coeffs().data(),
-                      raw.data());
-    SOPHUS_TEST_EQUAL(passed, map_of_const_sim3.translation().data(),
-                      raw.data() + 4);
+                       raw.template tail<3>().eval(), Constants<Scalar>::epsilon());
+    SOPHUS_TEST_EQUAL(passed, map_of_const_sim3.quaternion().coeffs().data(), raw.data());
+    SOPHUS_TEST_EQUAL(passed, map_of_const_sim3.translation().data(), raw.data() + 4);
     Eigen::Map<Sim3Type const> const_shallow_copy = map_of_const_sim3;
     SOPHUS_TEST_EQUAL(passed, const_shallow_copy.quaternion().coeffs().eval(),
                       map_of_const_sim3.quaternion().coeffs().eval());
@@ -145,29 +119,23 @@ class Tests {
                       map_of_const_sim3.translation().eval());
 
     Eigen::Matrix<Scalar, 7, 1> raw2;
-    raw2 << Scalar(1), Scalar(0), Scalar(0), Scalar(0), Scalar(3), Scalar(2),
-        Scalar(1);
+    raw2 << Scalar(1), Scalar(0), Scalar(0), Scalar(0), Scalar(3), Scalar(2), Scalar(1);
     Eigen::Map<Sim3Type> map_of_sim3(raw.data());
     Eigen::Quaternion<Scalar> quat;
     quat.coeffs() = raw2.template head<4>();
     map_of_sim3.setQuaternion(quat);
     map_of_sim3.translation() = raw2.template tail<3>();
     SOPHUS_TEST_APPROX(passed, map_of_sim3.quaternion().coeffs().eval(),
-                       raw2.template head<4>().eval(),
+                       raw2.template head<4>().eval(), Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, map_of_sim3.translation().eval(), raw2.template tail<3>().eval(),
                        Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed, map_of_sim3.translation().eval(),
-                       raw2.template tail<3>().eval(),
-                       Constants<Scalar>::epsilon());
-    SOPHUS_TEST_EQUAL(passed, map_of_sim3.quaternion().coeffs().data(),
-                      raw.data());
+    SOPHUS_TEST_EQUAL(passed, map_of_sim3.quaternion().coeffs().data(), raw.data());
     SOPHUS_TEST_EQUAL(passed, map_of_sim3.translation().data(), raw.data() + 4);
-    SOPHUS_TEST_NEQ(passed, map_of_sim3.quaternion().coeffs().data(),
-                    quat.coeffs().data());
+    SOPHUS_TEST_NEQ(passed, map_of_sim3.quaternion().coeffs().data(), quat.coeffs().data());
     Eigen::Map<Sim3Type> shallow_copy = map_of_sim3;
     SOPHUS_TEST_EQUAL(passed, shallow_copy.quaternion().coeffs().eval(),
                       map_of_sim3.quaternion().coeffs().eval());
-    SOPHUS_TEST_EQUAL(passed, shallow_copy.translation().eval(),
-                      map_of_sim3.translation().eval());
+    SOPHUS_TEST_EQUAL(passed, shallow_copy.translation().eval(), map_of_sim3.translation().eval());
     Eigen::Map<Sim3Type> const const_map_of_sim3 = map_of_sim3;
     SOPHUS_TEST_EQUAL(passed, const_map_of_sim3.quaternion().coeffs().eval(),
                       map_of_sim3.quaternion().coeffs().eval());
@@ -189,10 +157,8 @@ class Tests {
     }
 
     Eigen::Matrix<Scalar, 7, 1> data1, data2;
-    data1 << Scalar(0), Scalar(2), Scalar(0), Scalar(0),
-      Scalar(1), Scalar(2), Scalar(3);
-    data2 << Scalar(0), Scalar(0), Scalar(2), Scalar(0),
-      Scalar(3), Scalar(2), Scalar(1);
+    data1 << Scalar(0), Scalar(2), Scalar(0), Scalar(0), Scalar(1), Scalar(2), Scalar(3);
+    data2 << Scalar(0), Scalar(0), Scalar(2), Scalar(0), Scalar(3), Scalar(2), Scalar(1);
 
     Eigen::Map<Sim3Type> map1(data1.data()), map2(data2.data());
 
@@ -206,9 +172,9 @@ class Tests {
     SOPHUS_TEST_EQUAL(passed, map1.matrix(), copy.matrix());
 
     // type -> map assignment
-    copy = Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.2), Scalar(0.5),
-                                   Scalar(-1.0), Scalar(1.1))),
-                    Point(Scalar(10), Scalar(0), Scalar(0)));
+    copy =
+        Sim3Type(RxSO3Type::exp(Vector4Type(Scalar(0.2), Scalar(0.5), Scalar(-1.0), Scalar(1.1))),
+                 Point(Scalar(10), Scalar(0), Scalar(0)));
     map1 = copy;
     SOPHUS_TEST_EQUAL(passed, map1.matrix(), copy.matrix());
 
@@ -224,23 +190,21 @@ class Tests {
     Point translation = sim3.translation();
     RxSO3Type rxso3 = sim3.rxso3();
 
-    SOPHUS_TEST_APPROX(passed, Sim3Type(rxso3, translation).matrix(),
-                       sim3.matrix(), Constants<Scalar>::epsilon());
-    SOPHUS_TEST_APPROX(passed,
-                       Sim3Type(rxso3.quaternion(), translation).matrix(),
-                       sim3.matrix(), Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, Sim3Type(rxso3, translation).matrix(), sim3.matrix(),
+                       Constants<Scalar>::epsilon());
+    SOPHUS_TEST_APPROX(passed, Sim3Type(rxso3.quaternion(), translation).matrix(), sim3.matrix(),
+                       Constants<Scalar>::epsilon());
     SOPHUS_TEST_APPROX(passed, Sim3Type(sim3.matrix()).matrix(), sim3.matrix(),
                        Constants<Scalar>::epsilon());
 
     Scalar scale(1.2);
     sim3.setScale(scale);
-    SOPHUS_TEST_APPROX(passed, scale, sim3.scale(),
-                       Constants<Scalar>::epsilon(), "setScale");
+    SOPHUS_TEST_APPROX(passed, scale, sim3.scale(), Constants<Scalar>::epsilon(), "setScale");
 
     sim3.setQuaternion(sim3_vec_[0].rxso3().quaternion());
     SOPHUS_TEST_APPROX(passed, sim3_vec_[0].rxso3().quaternion().coeffs(),
-                       sim3_vec_[0].rxso3().quaternion().coeffs(),
-                       Constants<Scalar>::epsilon(), "setQuaternion");
+                       sim3_vec_[0].rxso3().quaternion().coeffs(), Constants<Scalar>::epsilon(),
+                       "setQuaternion");
     return passed;
   }
 

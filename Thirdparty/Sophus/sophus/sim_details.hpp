@@ -7,8 +7,9 @@ namespace Sophus {
 namespace details {
 
 template <class Scalar, int N>
-Matrix<Scalar, N, N> calcW(Matrix<Scalar, N, N> const& Omega,
-                           Scalar const theta, Scalar const sigma) {
+Matrix<Scalar, N, N> calcW(Matrix<Scalar, N, N> const &Omega,
+                           Scalar const theta,
+                           Scalar const sigma) {
   using std::abs;
   using std::cos;
   using std::exp;
@@ -34,8 +35,7 @@ Matrix<Scalar, N, N> calcW(Matrix<Scalar, N, N> const& Omega,
     if (abs(theta) < Constants<Scalar>::epsilon()) {
       Scalar sigma_sq = sigma * sigma;
       A = ((sigma - one) * scale + one) / sigma_sq;
-      B = (scale * half * sigma_sq + scale - one - sigma * scale) /
-          (sigma_sq * sigma);
+      B = (scale * half * sigma_sq + scale - one - sigma * scale) / (sigma_sq * sigma);
     } else {
       Scalar theta_sq = theta * theta;
       Scalar a = scale * sin(theta);
@@ -49,8 +49,9 @@ Matrix<Scalar, N, N> calcW(Matrix<Scalar, N, N> const& Omega,
 }
 
 template <class Scalar, int N>
-Matrix<Scalar, N, N> calcWInv(Matrix<Scalar, N, N> const& Omega,
-                              Scalar const theta, Scalar const sigma,
+Matrix<Scalar, N, N> calcWInv(Matrix<Scalar, N, N> const &Omega,
+                              Scalar const theta,
+                              Scalar const sigma,
                               Scalar const scale) {
   using std::abs;
   using std::cos;
@@ -72,8 +73,7 @@ Matrix<Scalar, N, N> calcWInv(Matrix<Scalar, N, N> const& Omega,
     if (abs(theta_sq) < Constants<Scalar>::epsilon()) {
       b = Scalar(1. / 12.);
     } else {
-      b = (theta * sin_theta + two * cos_theta - two) /
-          (two * theta_sq * (cos_theta - one));
+      b = (theta * sin_theta + two * cos_theta - two) / (two * theta_sq * (cos_theta - one));
     }
   } else {
     Scalar const scale_cu = scale_sq * scale;
@@ -88,10 +88,10 @@ Matrix<Scalar, N, N> calcWInv(Matrix<Scalar, N, N> const& Omega,
       a = (theta * s_cos_theta - theta - sigma * s_sin_theta) /
           (theta * (scale_sq - two * s_cos_theta + one));
       b = -scale *
-          (theta * s_sin_theta - theta * sin_theta + sigma * s_cos_theta -
-           scale * sigma + sigma * cos_theta - sigma) /
-          (theta_sq * (scale_cu - two * scale * s_cos_theta - scale_sq +
-                       two * s_cos_theta + scale - one));
+          (theta * s_sin_theta - theta * sin_theta + sigma * s_cos_theta - scale * sigma +
+           sigma * cos_theta - sigma) /
+          (theta_sq *
+           (scale_cu - two * scale * s_cos_theta - scale_sq + two * s_cos_theta + scale - one));
     }
   }
   return a * Omega + b * Omega2 + c * I;

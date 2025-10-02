@@ -32,8 +32,7 @@ struct traits<Sophus::SO3<Scalar_, Options_>> {
 };
 
 template <class Scalar_, int Options_>
-struct traits<Map<Sophus::SO3<Scalar_>, Options_>>
-    : traits<Sophus::SO3<Scalar_, Options_>> {
+struct traits<Map<Sophus::SO3<Scalar_>, Options_>> : traits<Sophus::SO3<Scalar_, Options_>> {
   static constexpr int Options = Options_;
   using Scalar = Scalar_;
   using QuaternionType = Map<Eigen::Quaternion<Scalar>, Options>;
@@ -78,8 +77,7 @@ class SO3Base {
  public:
   static constexpr int Options = Eigen::internal::traits<Derived>::Options;
   using Scalar = typename Eigen::internal::traits<Derived>::Scalar;
-  using QuaternionType =
-      typename Eigen::internal::traits<Derived>::QuaternionType;
+  using QuaternionType = typename Eigen::internal::traits<Derived>::QuaternionType;
   using QuaternionTemporaryType = Eigen::Quaternion<Scalar, Options>;
 
   /// Degrees of freedom of group, number of dimensions in tangent space.
@@ -107,8 +105,8 @@ class SO3Base {
   /// types, as well as other compatible scalar types such as Ceres::Jet and
   /// double scalars with SO3 operations.
   template <typename OtherDerived>
-  using ReturnScalar = typename Eigen::ScalarBinaryOpTraits<
-      Scalar, typename OtherDerived::Scalar>::ReturnType;
+  using ReturnScalar =
+      typename Eigen::ScalarBinaryOpTraits<Scalar, typename OtherDerived::Scalar>::ReturnType;
 
   template <typename OtherDerived>
   using SO3Product = SO3<ReturnScalar<OtherDerived>>;
@@ -176,20 +174,15 @@ class SO3Base {
   /// Note: The first three Scalars represent the imaginary parts, while the
   /// forth Scalar represent the real part.
   ///
-  SOPHUS_FUNC Scalar* data() {
-    return unit_quaternion_nonconst().coeffs().data();
-  }
+  SOPHUS_FUNC Scalar *data() { return unit_quaternion_nonconst().coeffs().data(); }
 
   /// Const version of data() above.
   ///
-  SOPHUS_FUNC Scalar const* data() const {
-    return unit_quaternion().coeffs().data();
-  }
+  SOPHUS_FUNC Scalar const *data() const { return unit_quaternion().coeffs().data(); }
 
   /// Returns derivative of  this * SO3::exp(x)  wrt. x at x=0.
   ///
-  SOPHUS_FUNC Matrix<Scalar, num_parameters, DoF> Dx_this_mul_exp_x_at_0()
-      const {
+  SOPHUS_FUNC Matrix<Scalar, num_parameters, DoF> Dx_this_mul_exp_x_at_0() const {
     Matrix<Scalar, num_parameters, DoF> J;
     Eigen::Quaternion<Scalar> const q = unit_quaternion();
     Scalar const c0 = Scalar(0.5) * q.w();
@@ -226,9 +219,7 @@ class SO3Base {
 
   /// Returns group inverse.
   ///
-  SOPHUS_FUNC SO3<Scalar> inverse() const {
-    return SO3<Scalar>(unit_quaternion().conjugate());
-  }
+  SOPHUS_FUNC SO3<Scalar> inverse() const { return SO3<Scalar>(unit_quaternion().conjugate()); }
 
   /// Logarithmic map
   ///
@@ -264,12 +255,10 @@ class SO3Base {
     if (squared_n < Constants<Scalar>::epsilon() * Constants<Scalar>::epsilon()) {
       // If quaternion is normalized and n=0, then w should be 1;
       // w=0 should never happen here!
-      SOPHUS_ENSURE(abs(w) >= Constants<Scalar>::epsilon(),
-                    "Quaternion (%) should be normalized!",
+      SOPHUS_ENSURE(abs(w) >= Constants<Scalar>::epsilon(), "Quaternion (%) should be normalized!",
                     unit_quaternion().coeffs().transpose());
       Scalar squared_w = w * w;
-      two_atan_nbyw_by_n =
-          Scalar(2) / w - Scalar(2.0/3.0) * (squared_n) / (w * squared_w);
+      two_atan_nbyw_by_n = Scalar(2) / w - Scalar(2.0 / 3.0) * (squared_n) / (w * squared_w);
       J.theta = Scalar(2) * squared_n / w;
     } else {
       Scalar n = sqrt(squared_n);
@@ -307,14 +296,12 @@ class SO3Base {
   /// For SO(3), the matrix representation is an orthogonal matrix ``R`` with
   /// ``det(R)=1``, thus the so-called "rotation matrix".
   ///
-  SOPHUS_FUNC Transformation matrix() const {
-    return unit_quaternion().toRotationMatrix();
-  }
+  SOPHUS_FUNC Transformation matrix() const { return unit_quaternion().toRotationMatrix(); }
 
   /// Assignment-like operator from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC SO3Base<Derived>& operator=(SO3Base<OtherDerived> const& other) {
+  SOPHUS_FUNC SO3Base<Derived> &operator=(SO3Base<OtherDerived> const &other) {
     unit_quaternion_nonconst() = other.unit_quaternion();
     return *this;
   }
@@ -322,20 +309,18 @@ class SO3Base {
   /// Group multiplication, which is rotation concatenation.
   ///
   template <typename OtherDerived>
-  SOPHUS_FUNC SO3Product<OtherDerived> operator*(
-      SO3Base<OtherDerived> const& other) const {
-    using QuaternionProductType =
-        typename SO3Product<OtherDerived>::QuaternionType;
-    const QuaternionType& a = unit_quaternion();
-    const typename OtherDerived::QuaternionType& b = other.unit_quaternion();
+  SOPHUS_FUNC SO3Product<OtherDerived> operator*(SO3Base<OtherDerived> const &other) const {
+    using QuaternionProductType = typename SO3Product<OtherDerived>::QuaternionType;
+    const QuaternionType &a = unit_quaternion();
+    const typename OtherDerived::QuaternionType &b = other.unit_quaternion();
     /// NOTE: We cannot use Eigen's Quaternion multiplication because it always
     /// returns a Quaternion of the same Scalar as this object, so it is not
     /// able to multiple Jets and doubles correctly.
-    return SO3Product<OtherDerived>(QuaternionProductType(
-        a.w() * b.w() - a.x() * b.x() - a.y() * b.y() - a.z() * b.z(),
-        a.w() * b.x() + a.x() * b.w() + a.y() * b.z() - a.z() * b.y(),
-        a.w() * b.y() + a.y() * b.w() + a.z() * b.x() - a.x() * b.z(),
-        a.w() * b.z() + a.z() * b.w() + a.x() * b.y() - a.y() * b.x()));
+    return SO3Product<OtherDerived>(
+        QuaternionProductType(a.w() * b.w() - a.x() * b.x() - a.y() * b.y() - a.z() * b.z(),
+                              a.w() * b.x() + a.x() * b.w() + a.y() * b.z() - a.z() * b.y(),
+                              a.w() * b.y() + a.y() * b.w() + a.z() * b.x() - a.x() * b.z(),
+                              a.w() * b.z() + a.z() * b.w() + a.x() * b.y() - a.y() * b.x()));
   }
 
   /// Group action on 3-points.
@@ -353,14 +338,12 @@ class SO3Base {
   /// For ``vee``-operator, see below.
   ///
   template <typename PointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<PointDerived, 3>::value>::type>
-  SOPHUS_FUNC PointProduct<PointDerived> operator*(
-      Eigen::MatrixBase<PointDerived> const& p) const {
+            typename = typename std::enable_if<IsFixedSizeVector<PointDerived, 3>::value>::type>
+  SOPHUS_FUNC PointProduct<PointDerived> operator*(Eigen::MatrixBase<PointDerived> const &p) const {
     /// NOTE: We cannot use Eigen's Quaternion transformVector because it always
     /// returns a Vector3 of the same Scalar as this quaternion, so it is not
     /// able to be applied to Jets and doubles correctly.
-    const QuaternionType& q = unit_quaternion();
+    const QuaternionType &q = unit_quaternion();
     PointProduct<PointDerived> uv = q.vec().cross(p);
     uv += uv;
     return p + q.w() * uv + q.vec().cross(uv);
@@ -368,10 +351,9 @@ class SO3Base {
 
   /// Group action on homogeneous 3-points. See above for more details.
   template <typename HPointDerived,
-            typename = typename std::enable_if<
-                IsFixedSizeVector<HPointDerived, 4>::value>::type>
+            typename = typename std::enable_if<IsFixedSizeVector<HPointDerived, 4>::value>::type>
   SOPHUS_FUNC HomogeneousPointProduct<HPointDerived> operator*(
-      Eigen::MatrixBase<HPointDerived> const& p) const {
+      Eigen::MatrixBase<HPointDerived> const &p) const {
     const auto rp = *this * p.template head<3>();
     return HomogeneousPointProduct<HPointDerived>(rp(0), rp(1), rp(2), p(3));
   }
@@ -383,7 +365,7 @@ class SO3Base {
   ///
   /// Both direction ``d`` and origin ``o`` are rotated as a 3 dimensional point
   ///
-  SOPHUS_FUNC Line operator*(Line const& l) const {
+  SOPHUS_FUNC Line operator*(Line const &l) const {
     return Line((*this) * l.origin(), (*this) * l.direction());
   }
 
@@ -393,8 +375,8 @@ class SO3Base {
   template <typename OtherDerived,
             typename = typename std::enable_if<
                 std::is_same<Scalar, ReturnScalar<OtherDerived>>::value>::type>
-  SOPHUS_FUNC SO3Base<Derived>& operator*=(SO3Base<OtherDerived> const& other) {
-    *static_cast<Derived*>(this) = *this * other;
+  SOPHUS_FUNC SO3Base<Derived> &operator*=(SO3Base<OtherDerived> const &other) {
+    *static_cast<Derived *>(this) = *this * other;
     return *this;
   }
 
@@ -402,23 +384,23 @@ class SO3Base {
   ///
   /// Precondition: The quaternion must not be close to zero.
   ///
-  SOPHUS_FUNC void setQuaternion(Eigen::Quaternion<Scalar> const& quaternion) {
+  SOPHUS_FUNC void setQuaternion(Eigen::Quaternion<Scalar> const &quaternion) {
     unit_quaternion_nonconst() = quaternion;
     normalize();
   }
 
   /// Accessor of unit quaternion.
   ///
-  SOPHUS_FUNC QuaternionType const& unit_quaternion() const {
-    return static_cast<Derived const*>(this)->unit_quaternion();
+  SOPHUS_FUNC QuaternionType const &unit_quaternion() const {
+    return static_cast<Derived const *>(this)->unit_quaternion();
   }
 
  private:
   /// Mutator of unit_quaternion is private to ensure class invariant. That is
   /// the quaternion must stay close to unit length.
   ///
-  SOPHUS_FUNC QuaternionType& unit_quaternion_nonconst() {
-    return static_cast<Derived*>(this)->unit_quaternion_nonconst();
+  SOPHUS_FUNC QuaternionType &unit_quaternion_nonconst() {
+    return static_cast<Derived *>(this)->unit_quaternion_nonconst();
   }
 };
 
@@ -448,29 +430,25 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
 
   /// Default constructor initializes unit quaternion to identity rotation.
   ///
-  SOPHUS_FUNC SO3()
-      : unit_quaternion_(Scalar(1), Scalar(0), Scalar(0), Scalar(0)) {}
+  SOPHUS_FUNC SO3() : unit_quaternion_(Scalar(1), Scalar(0), Scalar(0), Scalar(0)) {}
 
   /// Copy constructor
   ///
-  SOPHUS_FUNC SO3(SO3 const& other) = default;
+  SOPHUS_FUNC SO3(SO3 const &other) = default;
 
   /// Copy-like constructor from OtherDerived.
   ///
   template <class OtherDerived>
-  SOPHUS_FUNC SO3(SO3Base<OtherDerived> const& other)
-      : unit_quaternion_(other.unit_quaternion()) {}
+  SOPHUS_FUNC SO3(SO3Base<OtherDerived> const &other) : unit_quaternion_(other.unit_quaternion()) {}
 
   /// Constructor from rotation matrix
   ///
   /// Precondition: rotation matrix needs to be orthogonal with determinant
   /// of 1.
   ///
-  SOPHUS_FUNC SO3(Transformation const& R) : unit_quaternion_(R) {
-    SOPHUS_ENSURE(isOrthogonal(R), "R is not orthogonal:\n %",
-                  R * R.transpose());
-    SOPHUS_ENSURE(R.determinant() > Scalar(0), "det(R) is not positive: %",
-                  R.determinant());
+  SOPHUS_FUNC SO3(Transformation const &R) : unit_quaternion_(R) {
+    SOPHUS_ENSURE(isOrthogonal(R), "R is not orthogonal:\n %", R * R.transpose());
+    SOPHUS_ENSURE(R.determinant() > Scalar(0), "det(R) is not positive: %", R.determinant());
   }
 
   /// Constructor from quaternion
@@ -478,24 +456,19 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
   /// Precondition: quaternion must not be close to zero.
   ///
   template <class D>
-  SOPHUS_FUNC explicit SO3(Eigen::QuaternionBase<D> const& quat)
-      : unit_quaternion_(quat) {
-    static_assert(
-        std::is_same<typename Eigen::QuaternionBase<D>::Scalar, Scalar>::value,
-        "Input must be of same scalar type");
+  SOPHUS_FUNC explicit SO3(Eigen::QuaternionBase<D> const &quat) : unit_quaternion_(quat) {
+    static_assert(std::is_same<typename Eigen::QuaternionBase<D>::Scalar, Scalar>::value,
+                  "Input must be of same scalar type");
     Base::normalize();
   }
 
   /// Accessor of unit quaternion.
   ///
-  SOPHUS_FUNC QuaternionMember const& unit_quaternion() const {
-    return unit_quaternion_;
-  }
+  SOPHUS_FUNC QuaternionMember const &unit_quaternion() const { return unit_quaternion_; }
 
   /// Returns derivative of exp(x) wrt. x.
   ///
-  SOPHUS_FUNC static Sophus::Matrix<Scalar, num_parameters, DoF> Dx_exp_x(
-      Tangent const& omega) {
+  SOPHUS_FUNC static Sophus::Matrix<Scalar, num_parameters, DoF> Dx_exp_x(Tangent const &omega) {
     using std::cos;
     using std::exp;
     using std::sin;
@@ -544,8 +517,7 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
 
   /// Returns derivative of exp(x) wrt. x_i at x=0.
   ///
-  SOPHUS_FUNC static Sophus::Matrix<Scalar, num_parameters, DoF>
-  Dx_exp_x_at_0() {
+  SOPHUS_FUNC static Sophus::Matrix<Scalar, num_parameters, DoF> Dx_exp_x_at_0() {
     Sophus::Matrix<Scalar, num_parameters, DoF> J;
     // clang-format off
     J <<  Scalar(0.5),   Scalar(0),   Scalar(0),
@@ -558,9 +530,7 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
 
   /// Returns derivative of exp(x).matrix() wrt. ``x_i at x=0``.
   ///
-  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) {
-    return generator(i);
-  }
+  SOPHUS_FUNC static Transformation Dxi_exp_x_matrix_at_0(int i) { return generator(i); }
 
   /// Group exponential
   ///
@@ -571,7 +541,7 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
   /// with ``expmat(.)`` being the matrix exponential and ``hat(.)`` being the
   /// hat()-operator of SO(3).
   ///
-  SOPHUS_FUNC static SO3<Scalar> exp(Tangent const& omega) {
+  SOPHUS_FUNC static SO3<Scalar> exp(Tangent const &omega) {
     Scalar theta;
     return expAndTheta(omega, &theta);
   }
@@ -580,8 +550,7 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
   ///
   /// Precondition: ``theta`` must not be ``nullptr``.
   ///
-  SOPHUS_FUNC static SO3<Scalar> expAndTheta(Tangent const& omega,
-                                             Scalar* theta) {
+  SOPHUS_FUNC static SO3<Scalar> expAndTheta(Tangent const &omega, Scalar *theta) {
     SOPHUS_ENSURE(theta != nullptr, "must not be nullptr.");
     using std::abs;
     using std::cos;
@@ -591,14 +560,11 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
 
     Scalar imag_factor;
     Scalar real_factor;
-    if (theta_sq <
-        Constants<Scalar>::epsilon() * Constants<Scalar>::epsilon()) {
+    if (theta_sq < Constants<Scalar>::epsilon() * Constants<Scalar>::epsilon()) {
       *theta = Scalar(0);
       Scalar theta_po4 = theta_sq * theta_sq;
-      imag_factor = Scalar(0.5) - Scalar(1.0 / 48.0) * theta_sq +
-                    Scalar(1.0 / 3840.0) * theta_po4;
-      real_factor = Scalar(1) - Scalar(1.0 / 8.0) * theta_sq +
-                    Scalar(1.0 / 384.0) * theta_po4;
+      imag_factor = Scalar(0.5) - Scalar(1.0 / 48.0) * theta_sq + Scalar(1.0 / 3840.0) * theta_po4;
+      real_factor = Scalar(1) - Scalar(1.0 / 8.0) * theta_sq + Scalar(1.0 / 384.0) * theta_po4;
     } else {
       *theta = sqrt(theta_sq);
       Scalar half_theta = Scalar(0.5) * (*theta);
@@ -608,21 +574,19 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
     }
 
     SO3 q;
-    q.unit_quaternion_nonconst() =
-        QuaternionMember(real_factor, imag_factor * omega.x(),
-                         imag_factor * omega.y(), imag_factor * omega.z());
-    SOPHUS_ENSURE(abs(q.unit_quaternion().squaredNorm() - Scalar(1)) <
-                      Sophus::Constants<Scalar>::epsilon(),
-                  "SO3::exp failed! omega: %, real: %, img: %",
-                  omega.transpose(), real_factor, imag_factor);
+    q.unit_quaternion_nonconst() = QuaternionMember(
+        real_factor, imag_factor * omega.x(), imag_factor * omega.y(), imag_factor * omega.z());
+    SOPHUS_ENSURE(
+        abs(q.unit_quaternion().squaredNorm() - Scalar(1)) < Sophus::Constants<Scalar>::epsilon(),
+        "SO3::exp failed! omega: %, real: %, img: %", omega.transpose(), real_factor, imag_factor);
     return q;
   }
 
   /// Returns closest SO3 given arbitrary 3x3 matrix.
   ///
   template <class S = Scalar>
-  static SOPHUS_FUNC enable_if_t<std::is_floating_point<S>::value, SO3>
-  fitToSO3(Transformation const& R) {
+  static SOPHUS_FUNC enable_if_t<std::is_floating_point<S>::value, SO3> fitToSO3(
+      Transformation const &R) {
     return SO3(::Sophus::makeRotationMatrix(R));
   }
 
@@ -668,7 +632,7 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
   ///
   /// The corresponding inverse is the vee()-operator, see below.
   ///
-  SOPHUS_FUNC static Transformation hat(Tangent const& omega) {
+  SOPHUS_FUNC static Transformation hat(Tangent const &omega) {
     Transformation Omega;
     // clang-format off
     Omega <<
@@ -692,26 +656,25 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
   ///
   /// ``[omega_1, omega_2]_so3 = omega_1 x omega_2.``
   ///
-  SOPHUS_FUNC static Tangent lieBracket(Tangent const& omega1,
-                                        Tangent const& omega2) {
+  SOPHUS_FUNC static Tangent lieBracket(Tangent const &omega1, Tangent const &omega2) {
     return omega1.cross(omega2);
   }
 
   /// Construct x-axis rotation.
   ///
-  static SOPHUS_FUNC SO3 rotX(Scalar const& x) {
+  static SOPHUS_FUNC SO3 rotX(Scalar const &x) {
     return SO3::exp(Sophus::Vector3<Scalar>(x, Scalar(0), Scalar(0)));
   }
 
   /// Construct y-axis rotation.
   ///
-  static SOPHUS_FUNC SO3 rotY(Scalar const& y) {
+  static SOPHUS_FUNC SO3 rotY(Scalar const &y) {
     return SO3::exp(Sophus::Vector3<Scalar>(Scalar(0), y, Scalar(0)));
   }
 
   /// Construct z-axis rotation.
   ///
-  static SOPHUS_FUNC SO3 rotZ(Scalar const& z) {
+  static SOPHUS_FUNC SO3 rotZ(Scalar const &z) {
     return SO3::exp(Sophus::Vector3<Scalar>(Scalar(0), Scalar(0), z));
   }
 
@@ -719,13 +682,12 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
   /// Based on: http://planning.cs.uiuc.edu/node198.html
   ///
   template <class UniformRandomBitGenerator>
-  static SO3 sampleUniform(UniformRandomBitGenerator& generator) {
+  static SO3 sampleUniform(UniformRandomBitGenerator &generator) {
     static_assert(IsUniformRandomBitGenerator<UniformRandomBitGenerator>::value,
                   "generator must meet the UniformRandomBitGenerator concept");
 
     std::uniform_real_distribution<Scalar> uniform(Scalar(0), Scalar(1));
-    std::uniform_real_distribution<Scalar> uniform_twopi(
-        Scalar(0), 2 * Constants<Scalar>::pi());
+    std::uniform_real_distribution<Scalar> uniform_twopi(Scalar(0), 2 * Constants<Scalar>::pi());
 
     const Scalar u1 = uniform(generator);
     const Scalar u2 = uniform_twopi(generator);
@@ -734,8 +696,7 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
     const Scalar a = sqrt(1 - u1);
     const Scalar b = sqrt(u1);
 
-    return SO3(
-        QuaternionMember(a * sin(u2), a * cos(u2), b * sin(u3), b * cos(u3)));
+    return SO3(QuaternionMember(a * sin(u2), a * cos(u2), b * sin(u3), b * cos(u3)));
   }
 
   /// vee-operator
@@ -751,16 +712,14 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
   ///                |  c  0 -a |
   ///                | -b  a  0 |
   ///
-  SOPHUS_FUNC static Tangent vee(Transformation const& Omega) {
+  SOPHUS_FUNC static Tangent vee(Transformation const &Omega) {
     return Tangent(Omega(2, 1), Omega(0, 2), Omega(1, 0));
   }
 
  protected:
   /// Mutator of unit_quaternion is protected to ensure class invariant.
   ///
-  SOPHUS_FUNC QuaternionMember& unit_quaternion_nonconst() {
-    return unit_quaternion_;
-  }
+  SOPHUS_FUNC QuaternionMember &unit_quaternion_nonconst() { return unit_quaternion_; }
 
   QuaternionMember unit_quaternion_;
 };
@@ -792,20 +751,18 @@ class Map<Sophus::SO3<Scalar_>, Options>
   using Base::operator*=;
   using Base::operator*;
 
-  SOPHUS_FUNC Map(Scalar* coeffs) : unit_quaternion_(coeffs) {}
+  SOPHUS_FUNC Map(Scalar *coeffs) : unit_quaternion_(coeffs) {}
 
   /// Accessor of unit quaternion.
   ///
-  SOPHUS_FUNC Map<Eigen::Quaternion<Scalar>, Options> const& unit_quaternion()
-      const {
+  SOPHUS_FUNC Map<Eigen::Quaternion<Scalar>, Options> const &unit_quaternion() const {
     return unit_quaternion_;
   }
 
  protected:
   /// Mutator of unit_quaternion is protected to ensure class invariant.
   ///
-  SOPHUS_FUNC Map<Eigen::Quaternion<Scalar>, Options>&
-  unit_quaternion_nonconst() {
+  SOPHUS_FUNC Map<Eigen::Quaternion<Scalar>, Options> &unit_quaternion_nonconst() {
     return unit_quaternion_;
   }
 
@@ -831,12 +788,11 @@ class Map<Sophus::SO3<Scalar_> const, Options>
   using Base::operator*=;
   using Base::operator*;
 
-  SOPHUS_FUNC Map(Scalar const* coeffs) : unit_quaternion_(coeffs) {}
+  SOPHUS_FUNC Map(Scalar const *coeffs) : unit_quaternion_(coeffs) {}
 
   /// Accessor of unit quaternion.
   ///
-  SOPHUS_FUNC Map<Eigen::Quaternion<Scalar> const, Options> const&
-  unit_quaternion() const {
+  SOPHUS_FUNC Map<Eigen::Quaternion<Scalar> const, Options> const &unit_quaternion() const {
     return unit_quaternion_;
   }
 

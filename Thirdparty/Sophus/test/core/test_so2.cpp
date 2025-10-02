@@ -1,6 +1,6 @@
 #include <iostream>
-
 #include <sophus/so2.hpp>
+
 #include "tests.hpp"
 
 // Explicit instantiate all class templates so that all member methods
@@ -32,10 +32,8 @@ class Tests {
     so2_vec_.push_back(SO2Type::exp(Scalar(10.)));
     so2_vec_.push_back(SO2Type::exp(Scalar(0.00001)));
     so2_vec_.push_back(SO2Type::exp(kPi));
-    so2_vec_.push_back(SO2Type::exp(Scalar(0.2)) * SO2Type::exp(kPi) *
-                       SO2Type::exp(Scalar(-0.2)));
-    so2_vec_.push_back(SO2Type::exp(Scalar(-0.3)) * SO2Type::exp(kPi) *
-                       SO2Type::exp(Scalar(0.3)));
+    so2_vec_.push_back(SO2Type::exp(Scalar(0.2)) * SO2Type::exp(kPi) * SO2Type::exp(Scalar(-0.2)));
+    so2_vec_.push_back(SO2Type::exp(Scalar(-0.3)) * SO2Type::exp(kPi) * SO2Type::exp(Scalar(0.3)));
 
     tangent_vec_.push_back(Tangent(Scalar(0)));
     tangent_vec_.push_back(Tangent(Scalar(1)));
@@ -68,7 +66,7 @@ class Tests {
     // Test that the complex number magnitude stays close to one.
     SO2Type current_q;
     for (std::size_t i = 0; i < 1000; ++i) {
-      for (SO2Type const& q : so2_vec_) {
+      for (SO2Type const &q : so2_vec_) {
         current_q *= q;
       }
     }
@@ -83,8 +81,7 @@ class Tests {
     Eigen::Map<SO2Type const> map_of_const_so2(raw.data());
     SOPHUS_TEST_APPROX(passed, map_of_const_so2.unit_complex().eval(), raw,
                        Constants<Scalar>::epsilon());
-    SOPHUS_TEST_EQUAL(passed, map_of_const_so2.unit_complex().data(),
-                      raw.data());
+    SOPHUS_TEST_EQUAL(passed, map_of_const_so2.unit_complex().data(), raw.data());
     Eigen::Map<SO2Type const> const_shallow_copy = map_of_const_so2;
     SOPHUS_TEST_EQUAL(passed, const_shallow_copy.unit_complex().eval(),
                       map_of_const_so2.unit_complex().eval());
@@ -97,8 +94,7 @@ class Tests {
     SOPHUS_TEST_EQUAL(passed, map_of_so2.unit_complex().data(), raw.data());
     SOPHUS_TEST_NEQ(passed, map_of_so2.unit_complex().data(), raw2.data());
     Eigen::Map<SO2Type> shallow_copy = map_of_so2;
-    SOPHUS_TEST_EQUAL(passed, shallow_copy.unit_complex().eval(),
-                      map_of_so2.unit_complex().eval());
+    SOPHUS_TEST_EQUAL(passed, shallow_copy.unit_complex().eval(), map_of_so2.unit_complex().eval());
 
     SO2Type const const_so2(raw2);
     for (int i = 0; i < 2; ++i) {
@@ -152,8 +148,7 @@ class Tests {
       SO2Type so2 = SO2Type::fitToSO2(R);
       SO2Type so2_2 = SO2Type::fitToSO2(so2.matrix());
 
-      SOPHUS_TEST_APPROX(passed, so2.matrix(), so2_2.matrix(),
-                         Constants<Scalar>::epsilon());
+      SOPHUS_TEST_APPROX(passed, so2.matrix(), so2_2.matrix(), Constants<Scalar>::epsilon());
     }
     return passed;
   }
